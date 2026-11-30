@@ -41,7 +41,7 @@ This protocol specifies the deterministic data rules, pre-move isolation contrac
 
 | Decision | Proposed Setting (`design-human-chess-1.md`) | Status |
 |---|---|---|
-| **First archive** | `lichess_db_standard_rated_2026-10.pgn.zst` (October 2026 Lichess standard rated games; ~31 GB, 95,395,628 games; post-cutoff for Maia-3 `2025-07`, MARVIN `2025-12`, Allie 2.1 `2026-08`) | Selected / Downloading (`D:\Allen\Downloads`) |
+| **First archive** | `lichess_db_standard_rated_2026-10.pgn.zst` (October 2026 Lichess standard rated games; ~31 GB, 95,395,628 games; post-cutoff for Maia-3 `2025-07`, MARVIN `2025-12`, Allie 2.1 `2026-08`) | Selected and SHA-256 verified ([source manifest](manifest/sources.json)) |
 | **Storage location & retention** | Raw archives in `D:\mira_data\raw\`; extracted shards and manifest bulk outputs in `D:\mira_data\`; retain compressed `.pgn.zst` archive | Confirmed by owner |
 | **Chronological month windows** | `2026-10` as reserved final `test`, `2026-09` as `validation`, `2026-08` and earlier as `train` (or adjust after inventory) | Open |
 | **Coverage screen threshold** | `>= 500` games and `>= 50` unique movers per `(speed, rating_band)` cell; sparse cells published descriptively | Proposed / Open |
