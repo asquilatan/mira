@@ -358,18 +358,18 @@ def render_inventory_markdown(report: InventoryReport) -> str:
     lines.append("## Coverage by Month, Speed, and Mover Rating Band")
     lines.append("")
     lines.append(
-        "> Header games are counted before replay; replay-verified games, decisions (`>= 2` legal moves), "
-        "forced plies (`1` legal move), distinct movers, top-5 mover share, clock coverage, and usable "
-        "duration labels reflect verified replay. Coverage screen (`>= 500` games and `>= 50` movers) "
-        "flags sparse cells (`TASK-004`)."
+        "> Each game counts once per represented mover band. Clock coverage uses replayed decisions "
+        "as its denominator. The coverage screen applies the proposed thresholds of `>= 500` replay games "
+        "and `>= 50` distinct movers (`TASK-004`)."
     )
     lines.append("")
     lines.append(
         "| Month | Speed | Band | Tier | Obs Elo | Header Games | Replay Games | Decisions | Forced | "
-        "Unique Movers | Top-5 Share | Titled Movers | Prior-Clk % | Usable Dur % | Complete-Clk Games | Screen |"
+        "Unique Movers | Top-5 Share | Titled Movers | Missing Post-Clk | Prior-Clk % | "
+        "Usable Durations | Usable Dur % | Complete-Clk Games | Screen |"
     )
     lines.append(
-        "|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|:---:|"
+        "|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|:---:|"
     )
     for c in report.cells:
         elo_range = (
@@ -384,8 +384,9 @@ def render_inventory_markdown(report: InventoryReport) -> str:
         lines.append(
             f"| {c.month} | {c.speed} | {c.rating_band} | {c.tier} | {elo_range} | "
             f"{c.header_games:,} | {c.replay_verified_games:,} | {c.decisions:,} | {c.forced_plies:,} | "
-            f"{c.unique_movers:,} | {top5_pct:.1f}% | {c.titled_movers:,} | {prior_pct:.1f}% | "
-            f"{dur_pct:.1f}% | {c.complete_clock_games:,} | {screen} |"
+            f"{c.unique_movers:,} | {top5_pct:.1f}% | {c.titled_movers:,} | "
+            f"{c.decisions_missing_post_clk:,} | {prior_pct:.1f}% | "
+            f"{c.decisions_with_usable_duration:,} | {dur_pct:.1f}% | {c.complete_clock_games:,} | {screen} |"
         )
     lines.append("")
 
