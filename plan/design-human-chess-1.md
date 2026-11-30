@@ -10,6 +10,8 @@ tags: [chess, evaluation, architecture]
 
 # Introduction
 
+For project sequencing, follow the [roadmap](../ROADMAP.md). The [architecture](../ARCHITECTURE.md) describes the proposed model and the [phase 1 implementation plan](feature-human-chess-benchmark-1.md) defines the first SOL deliverable. The phases below group the original research proposals by topic.
+
 ![Status Planned](https://img.shields.io/badge/status-Planned-blue)
 
 The first deliverable for SOL is a reproducible scorecard for predicting a human's next move. The principal comparison is rated Lichess blitz, rapid and classical from 2000 through 3000. Professional style asks a second question about the very same position. Does knowing *which player* is to move improve the probabilities after accounting for rating, clock and opening? The secondary population task extends the scorecard below 2000.
