@@ -450,10 +450,9 @@ def run_inventory_rust(
     tmp_dir = Path(__file__).resolve().parents[2] / ".pytest_tmp"
     if not tmp_dir.exists():
         tmp_dir = Path(tempfile.gettempdir())
-    fd, tmp_json = tempfile.mkstemp(prefix="mira_inv_", suffix=".json", dir=str(tmp_dir))
-    os.close(fd)
-    tmp_json_path = Path(tmp_json)
-    try:
+    with tempfile.TemporaryDirectory(prefix="mira_inv_", dir=tmp_dir) as run_dir:
+        tmp_json_path = Path(run_dir) / "report.json"
+        log_path = Path(run_dir) / "mira_fast.log"
         cmd = [str(bin_path), "inventory", str(pgn_path), "--json-out", str(tmp_json_path), "--default-month", default_month]
         if source_sha256:
             cmd.extend(["--sha256", source_sha256])
@@ -461,36 +460,43 @@ def run_inventory_rust(
             cmd.append("--include-forced")
 
         wall_start = time.perf_counter()
-        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
         peak_ram = 0
-        try:
-            ps_proc = psutil.Process(proc.pid)
-        except psutil.NoSuchProcess:
-            ps_proc = None
+        cpu_elapsed = 0.0
+        # A full archive can emit more progress output than an unread pipe can hold.
+        with log_path.open("wb") as log, subprocess.Popen(
+            cmd, stdout=log, stderr=subprocess.STDOUT
+        ) as proc:
+            try:
+                ps_proc = psutil.Process(proc.pid)
+            except (psutil.NoSuchProcess, psutil.AccessDenied):
+                ps_proc = None
 
-        while proc.poll() is None:
-            if ps_proc is not None:
-                try:
-                    mi = ps_proc.memory_info()
-                    peak_ram = max(peak_ram, getattr(mi, "peak_wset", mi.rss))
-                except (psutil.NoSuchProcess, psutil.AccessDenied):
-                    pass
-            time.sleep(0.05)
+            try:
+                while proc.poll() is None:
+                    if ps_proc is not None:
+                        try:
+                            mi = ps_proc.memory_info()
+                            peak_ram = max(peak_ram, getattr(mi, "peak_wset", mi.rss))
+                            cpu = ps_proc.cpu_times()
+                            cpu_elapsed = cpu.user + cpu.system
+                        except (psutil.NoSuchProcess, psutil.AccessDenied):
+                            pass
+                    time.sleep(0.05)
+            finally:
+                if proc.poll() is None:
+                    proc.kill()
 
-        stdout, stderr = proc.communicate()
         wall_elapsed = time.perf_counter() - wall_start
         if proc.returncode != 0:
-            raise RuntimeError(f"mira_fast failed (rc={proc.returncode}): {stderr or stdout}")
+            log_text = log_path.read_text(encoding="utf-8", errors="replace")
+            raise RuntimeError(f"mira_fast failed (rc={proc.returncode}): {log_text}")
 
         data = json.loads(tmp_json_path.read_text(encoding="utf-8"))
         rep = InventoryReport.from_dict(data)
-        if peak_ram > 0:
-            rep.telemetry.peak_ram_bytes = peak_ram
+        rep.telemetry.peak_ram_bytes = peak_ram
+        rep.telemetry.elapsed_cpu_seconds = round(cpu_elapsed, 4)
         rep.telemetry.elapsed_wall_seconds = round(wall_elapsed, 4)
         return rep
-    finally:
-        if tmp_json_path.exists():
-            tmp_json_path.unlink(missing_ok=True)
 
 
 def run_inventory(
