@@ -1,108 +1,52 @@
-# MIRA Session Handoff (Phase 1 — Ready for Real-Data Inventory)
+# MIRA Phase 1 Handoff
 
-**Last updated:** 2026-12-01  
-**Git HEAD:** `a0cd257` (`chore: Gitignore local notes directory`) on `master` (prior commits clean through `4eb2e6f`)  
-**Colab Compute Used:** `0.0 CU` (lifetime ceiling: `50 CU` max = `40 CU` planned + `10 CU` recovery/final reserve)  
-**Test Suite:** `.\.venv\Scripts\python.exe -m pytest -v` -> `14 passed in 3.98s`
+Updated 2026-12-01. The October 2026 inventory is complete. Resume at **TASK-104**, the owner review of coverage and benchmark settings. The latest result commit is `d27cb70` on `master`. [Phase 1 plan](plan/feature-human-chess-benchmark-1.md) · [Draft protocol](benchmark/protocol.md)
 
----
+## Archive and inventory
 
-## 1. Current State & What Just Happened
+- October 2026 is the owner-confirmed first archive. Its SHA-256 matches Lichess's published digest. The 30,982,323,881-byte compressed file is retained at `D:\mira_data\raw\lichess_db_standard_rated_2026-10.pgn.zst`. The source manifest was committed in `05a3484`. [Source manifest](benchmark/manifest/sources.json)
+- Rust scanned all **95,395,628** published records, found **60,237,245** header-eligible games, and replay-verified **59,967,168** unique games across blitz, rapid, and classical at all ratings. The full report is committed, and its machine-readable output is at `D:\mira_data\inventory_2026-10.json`. [Coverage report](reports/data-inventory.md)
+- Full inventory took **54 min 58 s** wall time and **8,276.55 s** sampled CPU time, with **6.04 GB** peak RAM. SHA-256 verification took another **30 min 6 s** wall time. Lifetime Colab usage is **0 CU**.
+- All 14 tests passed after rebuilding Rust in release mode. Rust also matched the Python reference for counts, exclusions, and coverage cells on the first 3,000 archive records. The inventory fixes are `5f41a26` for progress logging and CPU timing, `ff89807` for clock counts, and `348a373` for decompressed byte accounting. [Rust parity test](tests/test_rust_parity.py)
 
-1. **All Phase 1 code & fixture verification is built, tested, and atomically committed:**
-   - Python package [mira](file:///D:/VS/mira/src/mira/__init__.py) in editable `.venv` (`Python 3.12.13`) covers PGN/ZST/GZ streaming, pre-replay header screening, `game_id` & canonical record SHA-256 deduplication, strictly pre-move `DecisionInput` vs isolated `DecisionLabel`, Lichess clock/berserk/negative-delta duration extraction, coverage reporting, atomic chronological split/manifest building, reference controls (`uniform` and `TrainOnlyOpeningFreqAndTimingControl`), clustered bootstrap CIs, and CLI.
-   - Fast parallel Rust inventory binary ([main.rs](file:///D:/VS/mira/rust/mira_fast/src/main.rs)) is compiled in release mode at `rust/mira_fast/target/release/mira_fast.exe` (`zstd` + `shakmaty` + `rayon` + `sha2` + `rustc-hash`). Exact parity with Python is verified in [test_rust_parity.py](file:///D:/VS/mira/tests/test_rust_parity.py); prior release benchmarks measured `134.6x` speedup over Python on a 3k `.pgn.zst` slice and `59,848 replayed/s` at `26.5 MB` peak RAM on a 50k `.pgn.zst` shard.
-   - End-to-end fixture reports exist at [reports/fixture-data-inventory.md](file:///D:/VS/mira/reports/fixture-data-inventory.md) and [reports/fixture-benchmark.md](file:///D:/VS/mira/reports/fixture-benchmark.md), with draft open protocol settings documented in [benchmark/protocol.md](file:///D:/VS/mira/benchmark/protocol.md).
-2. **The full October 2026 Lichess archive just finished downloading:**
-   - File: `D:\Allen\Downloads\lichess_db_standard_rated_2026-10.pgn.zst`
-   - Observed size: `30,982,323,881` bytes (~`28.85 GiB`, last modified `2026-12-01 02:07:03`).
-   - Verified readable (`READ_BYTES=4`, magic bytes `50 2A 4D 18` — Zstandard skippable frame header used by seekable Lichess `.pgn.zst` archives).
-   - Expected official Lichess SHA-256 ([benchmark/manifest/sources.json](file:///D:/VS/mira/benchmark/manifest/sources.json)): `043906ebfade1bfeb7c00087590fac505370936c028525e4722e2dbd4986ae86` (`95,395,628` published games; post-cutoff for `Maia-3` `2025-07`, `MARVIN` `2025-12`, and `Allie 2.1` `2026-08`).
-3. **Owner-requested gitignored study notes exist in `notes/`:**
-   - `41` Markdown files (`agent_notes.md`, `overview.md`, root `questions.md`, and modules `01-ai-chess-fundamentals/` through `06-style-and-evaluation/`). `notes/` is listed in `.gitignore`.
+## Coverage to review
 
----
+These are replay-verified game counts by mover rating. A game appears in two bands when its players fall in different bands. The coverage report includes lower ratings, distinct movers, and usable durations.
 
-## 2. Owner-Confirmed Decisions & Hard Rules
+| Mover rating | Blitz | Rapid | Classical |
+|---|---:|---:|---:|
+| 2000–2199 | 5,328,481 | 1,035,575 | 34,603 |
+| 2200–2399 | 2,001,544 | 240,596 | 7,821 |
+| 2400–2599 | 566,602 | 38,680 | 1,526 |
+| 2600–2799 | 99,119 | 2,694 | 29 |
+| 2800–3000 | 8,718 | 176 | 3 |
 
-Do **not** re-ask confirmed choices, and do **not** freeze open scientific choices without asking the owner:
+Under the proposed screen of 500 games and 50 distinct movers, 12 of 15 primary cells qualify. Rapid 2800–3000 has 16 distinct movers, classical 2600–2799 has seven, and classical 2800–3000 has one. Classical 2400–2599 qualifies with 196 movers, but only 70.6% of its eligible decisions have a usable duration under the current clock rule.
 
-- **Confirmed first archive:** `2026-10` (`lichess_db_standard_rated_2026-10.pgn.zst`).
-- **Confirmed storage root & retention:** Raw archive goes in `D:\mira_data\raw\`; extracted shards, manifests, and bulk outputs go in `D:\mira_data\` (`raw/`, `shards/`, `manifest/` already exist). Retention policy is **`retain`** (keep the compressed `.pgn.zst`).
-- **Disk safety constraint:** `C:\` has very little free space (~`8.68 GB` observed earlier), whereas `D:\` has plenty (~`368 GB` free). Keep **all** bulk data, downloaded archives, shards, and temp outputs on `D:\` and outside git.
-- **Git commit discipline:** Owner explicitly asked for **atomic git commits per logical feature, batch, or test change** (`you handle git commits`).
-- **Research discipline ([AGENTS.md](file:///D:/VS/mira/AGENTS.md)):**
-  - Record open protocol choices as **open** until the owner confirms them (`TASK-104`).
-  - Keep `test` labels out of training, tuning, and checkpoint selection (`Phase 6` only).
-  - Keep MIRA at `<= 5,000,000` deployed learned parameters and track CU, elapsed time, and estimated FLOPs (local CPU ingestion costs `0 CU`).
+## TASK-104 owner decisions
 
----
+The archive, storage root, and retention are confirmed. The owner still needs to confirm the following benchmark settings. [Draft protocol](benchmark/protocol.md) · [Research design](plan/design-human-chess-1.md)
 
-## 3. Exact Immediate Next Steps (Continue Phase 1)
-
-### Step A — Verify SHA-256 & Move `2026-10` Archive (`TASK-101`)
-Check first whether the torrent client still holds a write/exclusive lock (seeding). Because source and target are both on `D:\`, moving is instant once unlocked:
-
-```powershell
-# 1. Verify official SHA-256 before updating manifest
-.\.venv\Scripts\python.exe -c "from mira.manifest import file_sha256; print(file_sha256(r'D:\Allen\Downloads\lichess_db_standard_rated_2026-10.pgn.zst'))"
-# Must equal: 043906ebfade1bfeb7c00087590fac505370936c028525e4722e2dbd4986ae86
-
-# 2. Move into D:\mira_data\raw\ (if locked by torrent seeding, tell owner or pause torrent first)
-Move-Item -LiteralPath "D:\Allen\Downloads\lichess_db_standard_rated_2026-10.pgn.zst" -Destination "D:\mira_data\raw\lichess_db_standard_rated_2026-10.pgn.zst"
-```
-
-Then update [benchmark/manifest/sources.json](file:///D:/VS/mira/benchmark/manifest/sources.json) (`checksum_verified: true`, verified `compressed_bytes: 30982323881`, `sha256`, `status: "verified_ready"`) and make an atomic git commit (e.g., `docs: Verify 2026-10 source archive checksum in D:\mira_data\raw`).
-
-### Step B — Run Full `2026-10` Inventory via Rust Backend (`TASK-102`, `TASK-103`)
-
-```powershell
-.\.venv\Scripts\python.exe -m mira inventory `
-  D:\mira_data\raw\lichess_db_standard_rated_2026-10.pgn.zst `
-  --backend rust `
-  --sha256 043906ebfade1bfeb7c00087590fac505370936c028525e4722e2dbd4986ae86 `
-  --default-month 2026-10 `
-  --json-out D:\mira_data\inventory_2026-10.json `
-  --md-out reports\data-inventory.md
-```
-
-- Record elapsed wall-clock CPU time, peak RAM, compressed vs retained estimates, header vs replay-verified counts, exclusion breakdown, distinct movers, top-5 mover share, and verified `duration_status == "ok"` clock coverage across `blitz`, `rapid`, and `classical` for primary (`2000-2199`, `2200-2399`, `2400-2599`, `2600-2799`, `2800-3000`, `>3000`) and secondary (`<1000`–`1999`) bands.
-- Sanity-check whether any edge case or memory issue appears across the full `~95.4M`-game stream (note `mira_fast` tracks distinct movers per cell in memory — watch RSS during the run).
-- Inspect and commit `reports/data-inventory.md` atomically (`docs: Publish real-data 2026-10 coverage inventory`).
-
-### Step C — Review Coverage & Confirm Open Protocol Specs with Owner (`TASK-104`)
-Present the real coverage table from `reports/data-inventory.md` to the owner and get confirmation on the open items in [benchmark/protocol.md](file:///D:/VS/mira/benchmark/protocol.md):
-1. **Chronological split & additional archives:** Whether `2026-10` serves cleanly as final `test` while downloading `2026-09` for `validation` (and `2026-08` or earlier for `train`), vs splitting within `2026-10` for an interim pilot. Note `Maia-3 <= 2025-07`, `MARVIN <= 2025-12`, `Allie 2.1 <= 2026-08`.
-2. **Sparse-cell screen threshold:** Proposed `>= 500` games and `>= 50` distinct movers per `(speed, rating_band)`.
-3. **Max eval sample cap:** Proposed `<= 5,000` games per `(speed, rating_band)` cell (1 decision/game).
-4. **Opening & forced-move cutoff:** Forced 1-move positions excluded from headline scoring; confirm early-ply handling (`ply 0+` with opening/novelty slices vs fixed ply cutoff).
-5. **Headline cross-speed weighting** and **Win / closeness margins** (`> 0` win; `> -1.0 pp` close vs Allie 2.1 lower 95% CI).
-
-### Step D — Complete Frozen Manifest, Reference Scorecard & Phase 1 Sign-off (`TASK-105`–`TASK-108`)
-- Wait for owner answers on Step C (and download `2026-09` / earlier archives if multi-month splits are confirmed).
-- Run `.\.venv\Scripts\python.exe -m mira build-manifest ... --out-dir D:\mira_data\manifest ...` and commit manifest metadata (`benchmark/manifest/` hashes/summary; keep bulk `inputs_*.jsonl` / `labels_*.jsonl` in `D:\mira_data\manifest\`).
-- Run `.\.venv\Scripts\python.exe -m mira score-controls --manifest-dir D:\mira_data\manifest --split validation --n-boot 10000 --md-out reports\benchmark.md`.
-- Update [benchmark/protocol.md](file:///D:/VS/mira/benchmark/protocol.md) (`Frozen`) and mark tasks complete in [plan/feature-human-chess-benchmark-1.md](file:///D:/VS/mira/plan/feature-human-chess-benchmark-1.md) before starting Phase 2 ([plan/feature-competitor-baselines-2.md](file:///D:/VS/mira/plan/feature-competitor-baselines-2.md)).
-
----
-
-## 4. Repository & Environment Map
-
-| Path | Purpose |
+| Decision | Proposal or question |
 |---|---|
-| [AGENTS.md](file:///D:/VS/mira/AGENTS.md), [ROADMAP.md](file:///D:/VS/mira/ROADMAP.md), [ARCHITECTURE.md](file:///D:/VS/mira/ARCHITECTURE.md) | Research charter, 6-phase roadmap, 5M model architecture & moonshot design |
-| [plan/](file:///D:/VS/mira/plan/feature-human-chess-benchmark-1.md) | Implementation plans (`1`..`6`) + core protocol [design-human-chess-1.md](file:///D:/VS/mira/plan/design-human-chess-1.md) |
-| [src/mira/schema.py](file:///D:/VS/mira/src/mira/schema.py), [pgn_stream.py](file:///D:/VS/mira/src/mira/pgn_stream.py), [replay.py](file:///D:/VS/mira/src/mira/replay.py) | Speed classification (`base + 40*inc`), header screening, dedup, pre-move isolation, Lichess clock rules |
-| [src/mira/inventory.py](file:///D:/VS/mira/src/mira/inventory.py), [manifest.py](file:///D:/VS/mira/src/mira/manifest.py), [cli.py](file:///D:/VS/mira/src/mira/cli.py) | Coverage tables, Rust/Python dispatch, atomic JSONL manifests, CLI entrypoints |
-| [src/mira/controls.py](file:///D:/VS/mira/src/mira/controls.py), [scorer.py](file:///D:/VS/mira/src/mira/scorer.py) | Uniform & train-only opening/timing controls, NLL/Top-k/ECE/MAE, game & mover clustered CIs |
-| [rust/mira_fast/src/main.rs](file:///D:/VS/mira/rust/mira_fast/src/main.rs) | Parallel Rust `inventory` engine (already compiled at `rust/mira_fast/target/release/mira_fast.exe`) |
-| [tests/](file:///D:/VS/mira/tests/test_rust_parity.py) | 14 pytest tests covering replay causality, clocks, promotions, manifests, scorer, Rust parity |
-| `notes/` (gitignored) | 6-module readable architectural course (`notes/overview.md`, `notes/agent_notes.md`) |
+| Chronological windows | Reserve October 2026 for the final test, use September for validation and August or earlier for training, or run an interim chronological pilot within October. The source manifest records reported baseline cutoffs of 2025-07 for Maia-3, 2025-12 for MARVIN, and 2026-08 for Allie 2.1. |
+| Rating bands and sparse cells | Confirm the current boundaries and the proposed screen of at least 500 games and 50 distinct movers per speed and rating band. Keep descriptive counts for sparse cells. |
+| Evaluation sample | Up to 5,000 games per cell, with one decision per game. |
+| Opening and forced moves | Exclude positions with one legal move from headline scoring. Confirm retaining ply 0 onward with opening and familiarity slices or using a fixed early-ply cutoff. |
+| Clock eligibility | Confirm the current verified-duration rule and the separate timing denominator in the protocol. |
+| Headline weighting | Confirm equal weight for eligible primary bands within each speed and choose equal-speed or move-weighted aggregation across speeds. |
+| Allie 2.1 comparison | Use the lower bound of the paired 95% CI for MIRA minus Allie top-1. Proposed win is above zero and proposed close is above −1.0 percentage points. |
 
-### Local Environment & Gotchas
-- **Virtualenv:** Always run tests/CLI with `.\.venv\Scripts\python.exe` (`Python 3.12.13`; has `chess`, `numpy`, `pyarrow`, `psutil`, `pytest`, `zstandard`). Global `python` is `3.14.6` (used for the stdlib-only `notes-view` server).
-- **Pytest temp dir:** `C:\Users\Allen\AppData\Local\Temp\pytest-of-*` hits Windows `PermissionError`; [pyproject.toml](file:///D:/VS/mira/pyproject.toml) already sets `addopts = "--basetemp=.pytest_tmp"` (gitignored).
-- **PowerShell 5.1 shell:** Does **not** support `&&`; chain commands with `;` and check `$LASTEXITCODE`. Prefer stdin (`@' ... '@ | .\.venv\Scripts\python.exe -`) for inline Python so PowerShell doesn't strip quotes.
-- **Global git hooks:** Configured in `C:\Users\Allen\.githooks\` (blocks `.env*`, key files, `.venv/*`).
-- **Notes server (`notes-view`):** Started at `http://localhost:8080` (`http://192.168.1.5:8080` on LAN) serving `D:\VS\mira\notes`. If switching conversations terminates the prior session daemon, restart with:
-  `python -u "C:\Users\Allen\.gemini\skills\notes-view\scripts\viewer.py" --directory "D:\VS\mira\notes" --port 8080`
+## After protocol confirmation
+
+1. Record the confirmed choices in the protocol and plan. Confirm which additional months the benchmark needs before downloading another archive. Use the confirmed storage root and retention policy.
+2. Profile the split and scoring path on a representative slice before processing full archives. The current Python manifest builder accumulates replayed games and decisions in memory, and the control CLI loads training JSONLs into memory. The builder accepts explicit source entries, while the CLI currently falls back to `url="local"` and `month="unknown"`. Carry verified archive provenance forward from the source manifest. [Manifest builder](src/mira/manifest.py) · [CLI](src/mira/cli.py)
+3. Produce the chronological game-disjoint manifest with confirmed dates, filters, and seed. Verify the split boundaries and file hashes. Keep bulk inputs and isolated labels in `D:\mira_data\manifest\` and commit the manifest metadata under `benchmark/manifest/`.
+4. Score the uniform and train-only opening and timing controls on validation. Publish `reports/benchmark.md` with coverage, score denominators, and paired uncertainty. Reserve final test labels for Phase 6. Mark TASK-105–108 complete once the artifacts are verified, then proceed to Phase 2. [Phase 1 plan](plan/feature-human-chess-benchmark-1.md) · [Phase 2 plan](plan/feature-competitor-baselines-2.md)
+
+## Workspace and operating constraints
+
+- Work in `D:\VS\mira` with `.\.venv\Scripts\python.exe`. Run tests with `-m pytest -q`. The repo configures the gitignored `.pytest_tmp` directory for Windows. The release binary is at `rust/mira_fast/target/release/mira_fast.exe`. Rebuild with `cargo build --release --locked --manifest-path rust/mira_fast/Cargo.toml`. [Python configuration](pyproject.toml) · [Rust inventory source](rust/mira_fast/src/main.rs)
+- Keep archives, shards, and bulk temporary files on `D:` outside Git. The confirmed bulk root is `D:\mira_data\` and retention is `retain`. Use small, atomic Git commits with the existing hooks enabled.
+- Use at most 5,000,000 deployed learned parameters. The lifetime Colab ceiling is 50 CU on one L4, with up to 40 CU for planned work and 10 CU for recovery or frozen evaluation. Track CU, elapsed time, and estimated FLOPs separately. [Project instructions](AGENTS.md)
+- Local study notes remain in the gitignored `notes/` directory. Fixture outputs are available for the inventory and scorer. [Fixture inventory](reports/fixture-data-inventory.md) · [Fixture scorecard](reports/fixture-benchmark.md) · [Roadmap](ROADMAP.md)
