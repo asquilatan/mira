@@ -47,6 +47,7 @@ def test_rust_python_inventory_exact_parity(tmp_path: Path):
     zst_path = tmp_path / "fixture.pgn.zst"
     zst_path.write_bytes(zstd.ZstdCompressor().compress(FIXTURE.read_bytes()))
     rs_zst = run_inventory_rust(zst_path)
+    assert rs_zst.telemetry.decompressed_bytes == FIXTURE.stat().st_size
     assert rs_zst.replay_verified_games == py_rep.replay_verified_games
     assert rs_zst.exclusions == py_rep.exclusions
     assert rs_zst.cells == rs_rep.cells

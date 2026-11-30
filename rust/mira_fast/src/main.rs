@@ -84,7 +84,6 @@ struct InventoryReport {
 struct RawGame {
     headers: Vec<(String, String)>,
     movetext: String,
-    decompressed_bytes: u64,
 }
 
 struct HeaderInfo {
@@ -121,7 +120,6 @@ struct PlyStat {
 
 struct WorkerGameResult {
     header: HeaderInfo,
-    decompressed_bytes: u64,
     replay_ok: bool,
     record_fp: u128,
     has_complete_game_clocks: bool,
@@ -659,7 +657,6 @@ fn process_game(raw: RawGame, default_month: &str, include_forced: bool) -> Work
     if !header.eligible {
         return WorkerGameResult {
             header,
-            decompressed_bytes: raw.decompressed_bytes,
             replay_ok: false,
             record_fp: 0,
             has_complete_game_clocks: false,
@@ -672,7 +669,6 @@ fn process_game(raw: RawGame, default_month: &str, include_forced: bool) -> Work
         None => {
             return WorkerGameResult {
                 header,
-                decompressed_bytes: raw.decompressed_bytes,
                 replay_ok: false,
                 record_fp: 0,
                 has_complete_game_clocks: false,
@@ -699,7 +695,6 @@ fn process_game(raw: RawGame, default_month: &str, include_forced: bool) -> Work
             Err(_) => {
                 return WorkerGameResult {
                     header,
-                    decompressed_bytes: raw.decompressed_bytes,
                     replay_ok: false,
                     record_fp: 0,
                     has_complete_game_clocks: false,
@@ -712,7 +707,6 @@ fn process_game(raw: RawGame, default_month: &str, include_forced: bool) -> Work
             Err(_) => {
                 return WorkerGameResult {
                     header,
-                    decompressed_bytes: raw.decompressed_bytes,
                     replay_ok: false,
                     record_fp: 0,
                     has_complete_game_clocks: false,
@@ -796,7 +790,6 @@ fn process_game(raw: RawGame, default_month: &str, include_forced: bool) -> Work
 
     WorkerGameResult {
         header,
-        decompressed_bytes: raw.decompressed_bytes,
         replay_ok: true,
         record_fp,
         has_complete_game_clocks: all_clk,
@@ -911,7 +904,6 @@ fn main() {
 
         for res in results {
             total_records += 1;
-            decompressed_bytes += res.decompressed_bytes;
             let hdr = res.header;
             if !hdr.eligible {
                 let reason = hdr.exclusion_reason.unwrap_or("unknown");
@@ -1029,6 +1021,7 @@ fn main() {
         if n == 0 {
             break;
         }
+        decompressed_bytes += n as u64;
         let line = line_buf.trim_end_matches(&['\r', '\n'][..]);
         let stripped = line.trim();
 
@@ -1045,7 +1038,6 @@ fn main() {
             } else if in_movetext && brace_depth > 0 {
                 cur.movetext.push_str(line);
                 cur.movetext.push('\n');
-                cur.decompressed_bytes += line.len() as u64;
             }
             continue;
         }
@@ -1060,7 +1052,6 @@ fn main() {
                     }
                     in_movetext = false;
                 }
-                cur.decompressed_bytes += (k.len() + v.len() + 6) as u64;
                 cur.headers.push((k, v));
                 continue;
             }
@@ -1071,7 +1062,6 @@ fn main() {
             cur.movetext.push('\n');
         }
         cur.movetext.push_str(line);
-        cur.decompressed_bytes += line.len() as u64;
         for b in line.bytes() {
             if b == b'{' {
                 brace_depth += 1;
