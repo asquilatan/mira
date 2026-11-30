@@ -1,0 +1,38 @@
+# Environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.pytest_tmp/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+dist/
+build/
+
+# Rust build artifacts
+target/
+
+# Raw archives, downloaded weights, and bulk shards (keep outside git)
+data/
+raw/
+shards/
+cache/
+*.pgn.zst
+*.pgn.gz
+*.pgn.bz2
+*.zst
+*.parquet
+*.jsonl.zst
+*.pt
+*.onnx
+*.safetensors
+*.bin
+*.tmp
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.log
