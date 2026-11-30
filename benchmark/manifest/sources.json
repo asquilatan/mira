@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "archives": [
+    {
+      "archive_id": "lichess_standard_rated_2026-10",
+      "month": "2026-10",
+      "url": "https://database.lichess.org/standard/lichess_db_standard_rated_2026-10.pgn.zst",
+      "torrent_url": "https://database.lichess.org/standard/lichess_db_standard_rated_2026-10.pgn.zst.torrent",
+      "published_games": 95395628,
+      "official_sha256": "043906ebfade1bfeb7c00087590fac505370936c028525e4722e2dbd4986ae86",
+      "sha256_source": "https://database.lichess.org/standard/sha256sums.txt",
+      "proposed_storage_path": "D:\\mira_data\\raw\\lichess_db_standard_rated_2026-10.pgn.zst",
+      "download_path": "D:\\Allen\\Downloads\\lichess_db_standard_rated_2026-10.pgn.zst",
+      "checksum_verified": false,
+      "retention_policy": "pending_owner_confirmation",
+      "baseline_cutoffs": {
+        "maia3": "2025-07",
+        "marvin": "2025-12",
+        "allie_2_1": "2026-08"
+      },
+      "post_all_baseline_cutoffs": true,
+      "status": "downloading_pending_owner_confirmation"
+    }
+  ]
+}
