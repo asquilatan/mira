@@ -17,6 +17,7 @@ target/
 
 # Raw archives, downloaded weights, and bulk shards (keep outside git)
 data/
+notes/
 raw/
 shards/
 cache/
