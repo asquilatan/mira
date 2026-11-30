@@ -9,17 +9,18 @@
       "published_games": 95395628,
       "official_sha256": "043906ebfade1bfeb7c00087590fac505370936c028525e4722e2dbd4986ae86",
       "sha256_source": "https://database.lichess.org/standard/sha256sums.txt",
-      "proposed_storage_path": "D:\\mira_data\\raw\\lichess_db_standard_rated_2026-10.pgn.zst",
+      "storage_path": "D:\\mira_data\\raw\\lichess_db_standard_rated_2026-10.pgn.zst",
+      "output_root": "D:\\mira_data",
       "download_path": "D:\\Allen\\Downloads\\lichess_db_standard_rated_2026-10.pgn.zst",
       "checksum_verified": false,
-      "retention_policy": "pending_owner_confirmation",
+      "retention_policy": "retain",
       "baseline_cutoffs": {
         "maia3": "2025-07",
         "marvin": "2025-12",
         "allie_2_1": "2026-08"
       },
       "post_all_baseline_cutoffs": true,
-      "status": "downloading_pending_owner_confirmation"
+      "status": "downloading_storage_and_retention_confirmed"
     }
   ]
 }
