@@ -1,8 +1,8 @@
 # MIRA Benchmark Protocol
 
-Status: **Draft / Pipeline Verified on Fixture (Open Decisions Marked Below)**
+Status: **Draft / October 2026 Inventory Complete**
 
-This protocol specifies the deterministic data rules, pre-move isolation contracts, and scoring definitions implemented by the Phase 1 benchmark pipeline. Candidate numerical choices from [the research design](../plan/design-human-chess-1.md) remain **open** until confirmed by the project owner after reviewing the real-data coverage inventory (`TASK-104`, `ASSUMPTION-101`).
+This protocol specifies the deterministic data rules, pre-move isolation contracts, and scoring definitions implemented by the Phase 1 benchmark pipeline. Candidate numerical choices remain **open** until the owner reviews the coverage and confirms them (`TASK-104`, `ASSUMPTION-101`). [Research design](../plan/design-human-chess-1.md) · [October 2026 coverage inventory](../reports/data-inventory.md)
 
 ## 1. Frozen Pipeline Contracts (Implemented & Verified)
 
