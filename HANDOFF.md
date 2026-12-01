@@ -8,6 +8,8 @@ Two GPT-6.2 SOL agents proposed six architectures in the latest ideas-only round
 
 Local work on the previously registered reply and clock-support screens was interrupted before review. The working tree contains exploratory scripts and a clock-support output. Treat them as unfinished artifacts. The new architecture pitches are ready for another model to implement.
 
+**Update after the first implementation.** One SOL agent ran the local-surprise pilot. Direct before/after region features helped a small scorer assign probability to high-rated human moves. Adding an explicit surprise score missed the primary selection rule. Retain the direct scorer as a local reference, defer the added score, and preserve July for other work. The inverse board-explanation and learned-alignment proposals remain untested. [Decision and evidence](experiments/registry.md#next-local-tests)
+
 ## Archive and inventory
 
 - October 2026 is the owner-confirmed first archive. Its SHA-256 matches Lichess's published digest. The 30,982,323,881-byte compressed file is retained at `D:\mira_data\raw\lichess_db_standard_rated_2026-10.pgn.zst`. The source manifest was committed in `05a3484`. [Source manifest](benchmark/manifest/sources.json)
