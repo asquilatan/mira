@@ -1,0 +1,2846 @@
+{
+  "registration": {
+    "objective": "Policy-reply versus endpoint mean human-move NLL on primary August decisions",
+    "secondary": "Uniform-reply control, secondary cohort, top-1 and paired 95% game bootstrap",
+    "positive_signal": "Primary policy-minus-endpoint NLL interval entirely below zero; inspect policy-minus-uniform and top-1",
+    "data": "July 1 2026 and August 1 2026 Lichess PGN prefixes",
+    "split": "Median eligible July start timestamp separates root and correction fits, ties assigned to correction; August held out",
+    "sampling": "Mixed-tier games assigned one eligible tier by game ID hash. Up to 400 lowest hash game IDs per split, speed and tier before replay, no refill. Choose lowest hashed eligible nonforced zero-based ply 16\u201379 using seed 17",
+    "root": "15-feature shared board-only linear legal policy; also used after each frozen top-two root candidate",
+    "corrections": {
+      "shared": "20 learned weights each. Common 15 root candidate features. Frozen initial logits plus correction on top two candidates, followed by all-legal normalization.",
+      "endpoint": "Extra inputs are pre-move destination enemy attackers, destination friendly attackers, origin enemy attackers, destination king distance, and current check.",
+      "uniform_reply": "Uniform mean across all rule-legal replies of capture, recapture on candidate destination, check, normalized captured piece type, and terminal flag.",
+      "policy_reply": "Same descriptors weighted by a temperature-one frozen shared reply policy on the child board. Terminal children use the same flag as the uniform arm."
+    },
+    "fit": "80 fixed full-batch Adam steps, learning rate 0.12, zero initialization, 0.001 sum-of-squares regularizer",
+    "intervals": "1,000 paired bootstrap draws clustered on games, seed 17; omitted below 8 games",
+    "aggregation": "Unweighted decision average over selected games, with separate speed/rating bands",
+    "limitations": "Development-only prefixes, board-only linear proxy, no clock, rating, position frequency, player profiles or external baseline inputs, no compact encoder or learned cheap reply update"
+  },
+  "revision": {
+    "base_git_head": "9027b0e5b492d15f5299683955f02bd7f4421cc6",
+    "experiment_source_sha256": "636995ee56d76b0a0b07e72465c693879a0169d391c4a95f0667d82b06c3a7a2",
+    "root_weights_sha256": "34b9094174d9644dcf91fce7e4048dc18b6767056c639e967a4383a559751047",
+    "head_weights_sha256": {
+      "endpoint": "ea2017697a7b6c1eccb025c1ca0607bd08f50749af88facf9ab45d81b1128bd1",
+      "uniform_reply": "739b61a86525c1ae269f282c37821536bee51080fa2d04039db4011f6dab21f2",
+      "policy_reply": "5abd6d7b7f91a9413a37df963063c4c090bc87af1c795c43d43be97b888e7998"
+    }
+  },
+  "data": {
+    "july": {
+      "path": "data\\pilot-2026-07.pgn",
+      "sha256": "22801af091c4cce99f67da5c16536ad75efc4a1ac9bbce20b60c254b741f97d3"
+    },
+    "august": {
+      "path": "data\\pilot-2026-08.pgn",
+      "sha256": "e1f9c9cdbe1b3a056862ff43ad594bd7a4d70be0e5bded9a9a46cecaf21847ad"
+    },
+    "july_header_exclusions": {
+      "scanned": 12793,
+      "non_target_speed_bullet": 4637,
+      "known_bot": 58,
+      "unrated": 29,
+      "non_target_speed_ultrabullet": 53,
+      "non_target_speed_correspondence": 7
+    },
+    "august_header_exclusions": {
+      "scanned": 12710,
+      "non_target_speed_bullet": 5790,
+      "non_target_speed_ultrabullet": 41,
+      "known_bot": 38,
+      "unrated": 39,
+      "non_target_speed_correspondence": 6
+    },
+    "root_fit": {
+      "games": 1241,
+      "ids_and_plies_sha256": "01a97ba4340f606a175ffc23cd0c8e3c85d365d16e7234a59e395b62dd7f2c58",
+      "exclusions": {
+        "above_cell_cap": 2681,
+        "forced_eligible_plies": 509,
+        "incomplete_or_invalid_replay": 2,
+        "no_eligible_sampled_ply": 33
+      },
+      "timestamp_range_utc": [
+        1782864001,
+        1782864306
+      ],
+      "speed_and_tier": {
+        "rapid/secondary": 384,
+        "rapid/primary": 48,
+        "blitz/primary": 395,
+        "blitz/secondary": 388,
+        "classical/secondary": 25,
+        "classical/primary": 1
+      }
+    },
+    "correction_fit": {
+      "games": 1262,
+      "ids_and_plies_sha256": "76952accf7dcbaa6489bfd999f6318702018917ceebff634aab0aea38ebb636e",
+      "exclusions": {
+        "above_cell_cap": 2756,
+        "forced_eligible_plies": 521,
+        "no_eligible_sampled_ply": 30,
+        "incomplete_or_invalid_replay": 4
+      },
+      "timestamp_range_utc": [
+        1782864309,
+        1782864635
+      ],
+      "speed_and_tier": {
+        "classical/secondary": 35,
+        "blitz/primary": 396,
+        "rapid/secondary": 383,
+        "blitz/secondary": 388,
+        "rapid/primary": 59,
+        "classical/primary": 1
+      }
+    },
+    "heldout": {
+      "games": 1344,
+      "ids_and_plies_sha256": "b6d3b78f3382af1221ad4cb8dcef56e4da87765565656226a89afbd27ba2cfee",
+      "exclusions": {
+        "above_cell_cap": 5409,
+        "forced_eligible_plies": 549,
+        "incomplete_or_invalid_replay": 4,
+        "no_eligible_sampled_ply": 39
+      },
+      "timestamp_range_utc": [
+        1785542400,
+        1785542935
+      ],
+      "speed_and_tier": {
+        "classical/secondary": 69,
+        "blitz/secondary": 388,
+        "blitz/primary": 396,
+        "rapid/secondary": 381,
+        "rapid/primary": 108,
+        "classical/primary": 2
+      }
+    },
+    "july_cutoff_unix_utc": 1782864309
+  },
+  "metrics": {
+    "all": {
+      "games": 1344,
+      "distinct_movers": 1302,
+      "rating_range": [
+        481,
+        2674
+      ],
+      "root_top2": 0.31026785714285715,
+      "root_second_rank_fraction": 0.09300595238095238,
+      "arms": {
+        "root": {
+          "nll": 2.9470179080963135,
+          "top1": 0.21726190476190477,
+          "fixes_from_root": 0,
+          "spoils_from_root": 0,
+          "winner_outside_root_pair": 0
+        },
+        "endpoint": {
+          "nll": 2.885754108428955,
+          "top1": 0.23139880952380953,
+          "fixes_from_root": 63,
+          "spoils_from_root": 44,
+          "winner_outside_root_pair": 114
+        },
+        "uniform_reply": {
+          "nll": 2.919440984725952,
+          "top1": 0.21949404761904762,
+          "fixes_from_root": 34,
+          "spoils_from_root": 31,
+          "winner_outside_root_pair": 72
+        },
+        "policy_reply": {
+          "nll": 2.872330904006958,
+          "top1": 0.23363095238095238,
+          "fixes_from_root": 64,
+          "spoils_from_root": 42,
+          "winner_outside_root_pair": 168
+        }
+      },
+      "paired": {
+        "endpoint_minus_root": {
+          "nll": -0.06126360222697258,
+          "top1": 0.014136904761904762,
+          "nll_ci95": [
+            -0.07532448168771919,
+            -0.047655145519196855
+          ],
+          "top1_ci95": [
+            -0.0015066964285714273,
+            0.02976190476190476
+          ]
+        },
+        "uniform_reply_minus_endpoint": {
+          "nll": 0.033686790615320206,
+          "top1": -0.011904761904761904,
+          "nll_ci95": [
+            0.021265283258530655,
+            0.04732314595468259
+          ],
+          "top1_ci95": [
+            -0.026060267857142858,
+            0.001488095238095238
+          ]
+        },
+        "policy_reply_minus_endpoint": {
+          "nll": -0.013423356227576733,
+          "top1": 0.002232142857142857,
+          "nll_ci95": [
+            -0.026089515135269418,
+            -0.0001992148162874719
+          ],
+          "top1_ci95": [
+            -0.009672619047619048,
+            0.01488095238095238
+          ]
+        },
+        "policy_reply_minus_uniform_reply": {
+          "nll": -0.047110144048929214,
+          "top1": 0.014136904761904762,
+          "nll_ci95": [
+            -0.061508220181920994,
+            -0.033251066573956496
+          ],
+          "top1_ci95": [
+            0.001488095238095238,
+            0.025297619047619048
+          ]
+        }
+      }
+    },
+    "primary": {
+      "games": 506,
+      "distinct_movers": 476,
+      "rating_range": [
+        2000,
+        2674
+      ],
+      "root_top2": 0.26679841897233203,
+      "root_second_rank_fraction": 0.08498023715415019,
+      "arms": {
+        "root": {
+          "nll": 3.0569369792938232,
+          "top1": 0.18181818181818182,
+          "fixes_from_root": 0,
+          "spoils_from_root": 0,
+          "winner_outside_root_pair": 0
+        },
+        "endpoint": {
+          "nll": 3.0023159980773926,
+          "top1": 0.20355731225296442,
+          "fixes_from_root": 28,
+          "spoils_from_root": 17,
+          "winner_outside_root_pair": 40
+        },
+        "uniform_reply": {
+          "nll": 3.045269012451172,
+          "top1": 0.18774703557312253,
+          "fixes_from_root": 13,
+          "spoils_from_root": 10,
+          "winner_outside_root_pair": 26
+        },
+        "policy_reply": {
+          "nll": 2.9981162548065186,
+          "top1": 0.20948616600790515,
+          "fixes_from_root": 26,
+          "spoils_from_root": 12,
+          "winner_outside_root_pair": 58
+        }
+      },
+      "paired": {
+        "endpoint_minus_root": {
+          "nll": -0.05462068319320679,
+          "top1": 0.021739130434782608,
+          "nll_ci95": [
+            -0.07640943204534974,
+            -0.03500044533923975
+          ],
+          "top1_ci95": [
+            -0.003952569169960474,
+            0.04940711462450593
+          ]
+        },
+        "uniform_reply_minus_endpoint": {
+          "nll": 0.04295305535197258,
+          "top1": -0.015810276679841896,
+          "nll_ci95": [
+            0.02135787423508676,
+            0.06691341519635538
+          ],
+          "top1_ci95": [
+            -0.039525691699604744,
+            0.007905138339920948
+          ]
+        },
+        "policy_reply_minus_endpoint": {
+          "nll": -0.004199664108455181,
+          "top1": 0.005928853754940711,
+          "nll_ci95": [
+            -0.023770911736310765,
+            0.016429029985445105
+          ],
+          "top1_ci95": [
+            -0.015810276679841896,
+            0.025691699604743084
+          ]
+        },
+        "policy_reply_minus_uniform_reply": {
+          "nll": -0.047152720391750336,
+          "top1": 0.021739130434782608,
+          "nll_ci95": [
+            -0.06954039064762385,
+            -0.02422334220225411
+          ],
+          "top1_ci95": [
+            0.0,
+            0.045454545454545456
+          ]
+        }
+      }
+    },
+    "secondary": {
+      "games": 838,
+      "distinct_movers": 826,
+      "rating_range": [
+        481,
+        1999
+      ],
+      "root_top2": 0.33651551312649164,
+      "root_second_rank_fraction": 0.09785202863961814,
+      "arms": {
+        "root": {
+          "nll": 2.8806467056274414,
+          "top1": 0.2386634844868735,
+          "fixes_from_root": 0,
+          "spoils_from_root": 0,
+          "winner_outside_root_pair": 0
+        },
+        "endpoint": {
+          "nll": 2.8153719902038574,
+          "top1": 0.24821002386634844,
+          "fixes_from_root": 35,
+          "spoils_from_root": 27,
+          "winner_outside_root_pair": 74
+        },
+        "uniform_reply": {
+          "nll": 2.84346342086792,
+          "top1": 0.2386634844868735,
+          "fixes_from_root": 21,
+          "spoils_from_root": 21,
+          "winner_outside_root_pair": 46
+        },
+        "policy_reply": {
+          "nll": 2.7963790893554688,
+          "top1": 0.24821002386634844,
+          "fixes_from_root": 38,
+          "spoils_from_root": 30,
+          "winner_outside_root_pair": 110
+        }
+      },
+      "paired": {
+        "endpoint_minus_root": {
+          "nll": -0.06527471542358398,
+          "top1": 0.00954653937947494,
+          "nll_ci95": [
+            -0.08226800546092304,
+            -0.04703595497815476
+          ],
+          "top1_ci95": [
+            -0.007189737470167063,
+            0.028639618138424822
+          ]
+        },
+        "uniform_reply_minus_endpoint": {
+          "nll": 0.02809164486825466,
+          "top1": -0.00954653937947494,
+          "nll_ci95": [
+            0.011990203321266803,
+            0.04340010270590811
+          ],
+          "top1_ci95": [
+            -0.026282816229116945,
+            0.007159904534606206
+          ]
+        },
+        "policy_reply_minus_endpoint": {
+          "nll": -0.018992790952324867,
+          "top1": 0.0,
+          "nll_ci95": [
+            -0.036984870349043686,
+            -0.0026968157481233293
+          ],
+          "top1_ci95": [
+            -0.013126491646778043,
+            0.014319809069212411
+          ]
+        },
+        "policy_reply_minus_uniform_reply": {
+          "nll": -0.04708443582057953,
+          "top1": 0.00954653937947494,
+          "nll_ci95": [
+            -0.06440446187940989,
+            -0.0297077384835158
+          ],
+          "top1_ci95": [
+            -0.00477326968973747,
+            0.025059665871121718
+          ]
+        }
+      }
+    },
+    "<1000": {
+      "games": 64,
+      "distinct_movers": 64,
+      "rating_range": [
+        481,
+        998
+      ],
+      "root_top2": 0.3125,
+      "root_second_rank_fraction": 0.109375,
+      "arms": {
+        "root": {
+          "nll": 2.937650203704834,
+          "top1": 0.203125,
+          "fixes_from_root": 0,
+          "spoils_from_root": 0,
+          "winner_outside_root_pair": 0
+        },
+        "endpoint": {
+          "nll": 2.853632926940918,
+          "top1": 0.171875,
+          "fixes_from_root": 3,
+          "spoils_from_root": 5,
+          "winner_outside_root_pair": 7
+        },
+        "uniform_reply": {
+          "nll": 2.8522157669067383,
+          "top1": 0.234375,
+          "fixes_from_root": 2,
+          "spoils_from_root": 0,
+          "winner_outside_root_pair": 6
+        },
+        "policy_reply": {
+          "nll": 2.8095622062683105,
+          "top1": 0.21875,
+          "fixes_from_root": 3,
+          "spoils_from_root": 2,
+          "winner_outside_root_pair": 9
+        }
+      },
+      "paired": {
+        "endpoint_minus_root": {
+          "nll": -0.08401721715927124,
+          "top1": -0.03125,
+          "nll_ci95": [
+            -0.14171022835653274,
+            -0.022948339348658933
+          ],
+          "top1_ci95": [
+            -0.125,
+            0.046875
+          ]
+        },
+        "uniform_reply_minus_endpoint": {
+          "nll": -0.0014174915850162506,
+          "top1": 0.0625,
+          "nll_ci95": [
+            -0.06165023553185165,
+            0.06087622728664428
+          ],
+          "top1_ci95": [
+            0.0,
+            0.140625
+          ]
+        },
+        "policy_reply_minus_endpoint": {
+          "nll": -0.04407081380486488,
+          "top1": 0.046875,
+          "nll_ci95": [
+            -0.1207431135175284,
+            0.03982493907096794
+          ],
+          "top1_ci95": [
+            0.0,
+            0.09414062499999964
+          ]
+        },
+        "policy_reply_minus_uniform_reply": {
+          "nll": -0.04265332221984863,
+          "top1": -0.015625,
+          "nll_ci95": [
+            -0.10979869492584839,
+            0.029988150158897036
+          ],
+          "top1_ci95": [
+            -0.0625,
+            0.03125
+          ]
+        }
+      }
+    },
+    "blitz/<1000": {
+      "games": 21,
+      "distinct_movers": 21,
+      "rating_range": [
+        633,
+        998
+      ],
+      "root_top2": 0.23809523809523808,
+      "root_second_rank_fraction": 0.047619047619047616,
+      "arms": {
+        "root": {
+          "nll": 3.1484522819519043,
+          "top1": 0.19047619047619047,
+          "fixes_from_root": 0,
+          "spoils_from_root": 0,
+          "winner_outside_root_pair": 0
+        },
+        "endpoint": {
+          "nll": 3.134267807006836,
+          "top1": 0.14285714285714285,
+          "fixes_from_root": 0,
+          "spoils_from_root": 1,
+          "winner_outside_root_pair": 2
+        },
+        "uniform_reply": {
+          "nll": 3.1176528930664062,
+          "top1": 0.19047619047619047,
+          "fixes_from_root": 0,
+          "spoils_from_root": 0,
+          "winner_outside_root_pair": 0
+        },
+        "policy_reply": {
+          "nll": 3.060159206390381,
+          "top1": 0.19047619047619047,
+          "fixes_from_root": 0,
+          "spoils_from_root": 0,
+          "winner_outside_root_pair": 3
+        }
+      },
+      "paired": {
+        "endpoint_minus_root": {
+          "nll": -0.014185051433742046,
+          "top1": -0.047619047619047616,
+          "nll_ci95": [
+            -0.08983196488448551,
+            0.053853781805151976
+          ],
+          "top1_ci95": [
+            -0.14285714285714285,
+            0.0
+          ]
+        },
+        "uniform_reply_minus_endpoint": {
+          "nll": -0.016614828258752823,
+          "top1": 0.047619047619047616,
+          "nll_ci95": [
+            -0.10779190957546234,
+            0.08055749705859593
+          ],
+          "top1_ci95": [
+            0.0,
+            0.14285714285714285
+          ]
+        },
+        "policy_reply_minus_endpoint": {
+          "nll": -0.07410858571529388,
+          "top1": 0.047619047619047616,
+          "nll_ci95": [
+            -0.20116681158542632,
+            0.04856265770892302
+          ],
+          "top1_ci95": [
+            0.0,
+            0.14285714285714285
+          ]
+        },
+        "policy_reply_minus_uniform_reply": {
+          "nll": -0.05749376118183136,
+          "top1": 0.0,
+          "nll_ci95": [
+            -0.18446452277047293,
+            0.04330190959430871
+          ],
+          "top1_ci95": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "rapid/<1000": {
+      "games": 39,
+      "distinct_movers": 39,
+      "rating_range": [
+        481,
+        997
+      ],
+      "root_top2": 0.358974358974359,
+      "root_second_rank_fraction": 0.1282051282051282,
+      "arms": {
+        "root": {
+          "nll": 2.816500425338745,
+          "top1": 0.23076923076923078,
+          "fixes_from_root": 0,
+          "spoils_from_root": 0,
+          "winner_outside_root_pair": 0
+        },
+        "endpoint": {
+          "nll": 2.695019483566284,
+          "top1": 0.20512820512820512,
+          "fixes_from_root": 3,
+          "spoils_from_root": 4,
+          "winner_outside_root_pair": 4
+        },
+        "uniform_reply": {
+          "nll": 2.694288492202759,
+          "top1": 0.28205128205128205,
+          "fixes_from_root": 2,
+          "spoils_from_root": 0,
+          "winner_outside_root_pair": 5
+        },
+        "policy_reply": {
+          "nll": 2.6566340923309326,
+          "top1": 0.2564102564102564,
+          "fixes_from_root": 3,
+          "spoils_from_root": 2,
+          "winner_outside_root_pair": 6
+        }
+      },
+      "paired": {
+        "endpoint_minus_root": {
+          "nll": -0.12148116528987885,
+          "top1": -0.02564102564102564,
+          "nll_ci95": [
+            -0.20977766089714492,
+            -0.04195075027453595
+          ],
+          "top1_ci95": [
+            -0.15384615384615385,
+            0.10256410256410256
+          ]
+        },
+        "uniform_reply_minus_endpoint": {
+          "nll": -0.0007309638313017786,
+          "top1": 0.07692307692307693,
+          "nll_ci95": [
+            -0.07760553466968047,
+            0.08516967384478984
+          ],
+          "top1_ci95": [
+            -0.02564102564102564,
+            0.1794871794871795
+          ]
+        },
+        "policy_reply_minus_endpoint": {
+          "nll": -0.03838520124554634,
+          "top1": 0.05128205128205128,
+          "nll_ci95": [
+            -0.14482129903940055,
+            0.07231072791111773
+          ],
+          "top1_ci95": [
+            0.0,
+            0.1282051282051282
+          ]
+        },
+        "policy_reply_minus_uniform_reply": {
+          "nll": -0.03765423968434334,
+          "top1": -0.02564102564102564,
+          "nll_ci95": [
+            -0.13356557755898205,
+            0.06207199942989226
+          ],
+          "top1_ci95": [
+            -0.10256410256410256,
+            0.05128205128205128
+          ]
+        }
+      }
+    },
+    "classical/<1000": {
+      "games": 4,
+      "distinct_movers": 4,
+      "rating_range": [
+        897,
+        993
+      ],
+      "root_top2": 0.25,
+      "root_second_rank_fraction": 0.25,
+      "arms": {
+        "root": {
+          "nll": 3.0121476650238037,
+          "top1": 0.0,
+          "fixes_from_root": 0,
+          "spoils_from_root": 0,
+          "winner_outside_root_pair": 0
+        },
+        "endpoint": {
+          "nll": 2.9267852306365967,
+          "top1": 0.0,
+          "fixes_from_root": 0,
+          "spoils_from_root": 0,
+          "winner_outside_root_pair": 1
+        },
+        "uniform_reply": {
+          "nll": 2.998459815979004,
+          "top1": 0.0,
+          "fixes_from_root": 0,
+          "spoils_from_root": 0,
+          "winner_outside_root_pair": 1
+        },
+        "policy_reply": {
+          "nll": 2.9849777221679688,
+          "top1": 0.0,
+          "fixes_from_root": 0,
+          "spoils_from_root": 0,
+          "winner_outside_root_pair": 0
+        }
+      },
+      "paired": {
+        "endpoint_minus_root": {
+          "nll": -0.0853624939918518,
+          "top1": 0.0
+        },
+        "uniform_reply_minus_endpoint": {
+          "nll": 0.07167482376098633,
+          "top1": 0.0
+        },
+        "policy_reply_minus_endpoint": {
+          "nll": 0.05819278955459595,
+          "top1": 0.0
+        },
+        "policy_reply_minus_uniform_reply": {
+          "nll": -0.01348203420639038,
+          "top1": 0.0
+        }
+      }
+    },
+    "1000-1399": {
+      "games": 266,
+      "distinct_movers": 262,
+      "rating_range": [
+        1001,
+        1399
+      ],
+      "root_top2": 0.37969924812030076,
+      "root_second_rank_fraction": 0.09022556390977443,
+      "arms": {
+        "root": {
+          "nll": 2.7745203971862793,
+          "top1": 0.2894736842105263,
+          "fixes_from_root": 0,
+          "spoils_from_root": 0,
+          "winner_outside_root_pair": 0
+        },
+        "endpoint": {
+          "nll": 2.6996331214904785,
+          "top1": 0.29699248120300753,
+          "fixes_from_root": 12,
+          "spoils_from_root": 10,
+          "winner_outside_root_pair": 25
+        },
+        "uniform_reply": {
+          "nll": 2.7222397327423096,
+          "top1": 0.2781954887218045,
+          "fixes_from_root": 6,
+          "spoils_from_root": 9,
+          "winner_outside_root_pair": 19
+        },
+        "policy_reply": {
+          "nll": 2.659745693206787,
+          "top1": 0.3007518796992481,
+          "fixes_from_root": 16,
+          "spoils_from_root": 13,
+          "winner_outside_root_pair": 36
+        }
+      },
+      "paired": {
+        "endpoint_minus_root": {
+          "nll": -0.07488685101270676,
+          "top1": 0.007518796992481203,
+          "nll_ci95": [
+            -0.1074930993339425,
+            -0.04204440430030787
+          ],
+          "top1_ci95": [
+            -0.02631578947368421,
+            0.045112781954887216
+          ]
+        },
+        "uniform_reply_minus_endpoint": {
+          "nll": 0.022606559097766876,
+          "top1": -0.018796992481203006,
+          "nll_ci95": [
+            -0.007492147204011006,
+            0.05175495272348249
+          ],
+          "top1_ci95": [
+            -0.05263157894736842,
+            0.015037593984962405
+          ]
+        },
+        "policy_reply_minus_endpoint": {
+          "nll": -0.039887506514787674,
+          "top1": 0.0037593984962406013,
+          "nll_ci95": [
+            -0.07847369648096032,
+            -0.0064085348665056064
+          ],
+          "top1_ci95": [
+            -0.03007518796992481,
+            0.03759398496240601
+          ]
+        },
+        "policy_reply_minus_uniform_reply": {
+          "nll": -0.062494076788425446,
+          "top1": 0.022556390977443608,
+          "nll_ci95": [
+            -0.09863676176147354,
+            -0.028672162230525704
+          ],
+          "top1_ci95": [
+            -0.007518796992481203,
+            0.05639097744360902
+          ]
+        }
+      }
+    },
+    "blitz/1000-1399": {
+      "games": 119,
+      "distinct_movers": 118,
+      "rating_range": [
+        1004,
+        1399
+      ],
+      "root_top2": 0.31092436974789917,
+      "root_second_rank_fraction": 0.05042016806722689,
+      "arms": {
+        "root": {
+          "nll": 2.95200252532959,
+          "top1": 0.2605042016806723,
+          "fixes_from_root": 0,
+          "spoils_from_root": 0,
+          "winner_outside_root_pair": 0
+        },
+        "endpoint": {
+          "nll": 2.884352207183838,
+          "top1": 0.24369747899159663,
+          "fixes_from_root": 2,
+          "spoils_from_root": 4,
+          "winner_outside_root_pair": 8
+        },
+        "uniform_reply": {
+          "nll": 2.9096574783325195,
+          "top1": 0.25210084033613445,
+          "fixes_from_root": 1,
+          "spoils_from_root": 2,
+          "winner_outside_root_pair": 4
+        },
+        "policy_reply": {
+          "nll": 2.8467941284179688,
+          "top1": 0.2689075630252101,
+          "fixes_from_root": 6,
+          "spoils_from_root": 5,
+          "winner_outside_root_pair": 15
+        }
+      },
+      "paired": {
+        "endpoint_minus_root": {
+          "nll": -0.06765000522136688,
+          "top1": -0.01680672268907563,
+          "nll_ci95": [
+            -0.10466178581431634,
+            -0.028168743063046155
+          ],
+          "top1_ci95": [
+            -0.058823529411764705,
+            0.025210084033613446
+          ]
+        },
+        "uniform_reply_minus_endpoint": {
+          "nll": 0.025305096060037613,
+          "top1": 0.008403361344537815,
+          "nll_ci95": [
+            -0.010948386591146974,
+            0.06429988508965788
+          ],
+          "top1_ci95": [
+            -0.025210084033613446,
+            0.04201680672268908
+          ]
+        },
+        "policy_reply_minus_endpoint": {
+          "nll": -0.037558235228061676,
+          "top1": 0.025210084033613446,
+          "nll_ci95": [
+            -0.1008774251747532,
+            0.022062019784660897
+          ],
+          "top1_ci95": [
+            -0.01680672268907563,
+            0.06722689075630252
+          ]
+        },
+        "policy_reply_minus_uniform_reply": {
+          "nll": -0.06286333501338959,
+          "top1": 0.01680672268907563,
+          "nll_ci95": [
+            -0.1094543285104407,
+            -0.010077440137622745
+          ],
+          "top1_ci95": [
+            -0.025210084033613446,
+            0.06722689075630252
+          ]
+        }
+      }
+    },
+    "rapid/1000-1399": {
+      "games": 125,
+      "distinct_movers": 122,
+      "rating_range": [
+        1001,
+        1399
+      ],
+      "root_top2": 0.44,
+      "root_second_rank_fraction": 0.144,
+      "arms": {
+        "root": {
+          "nll": 2.596930503845215,
+          "top1": 0.296,
+          "fixes_from_root": 0,
+          "spoils_from_root": 0,
+          "winner_outside_root_pair": 0
+        },
+        "endpoint": {
+          "nll": 2.5209126472473145,
+          "top1": 0.344,
+          "fixes_from_root": 10,
+          "spoils_from_root": 4,
+          "winner_outside_root_pair": 15
+        },
+        "uniform_reply": {
+          "nll": 2.5296812057495117,
+          "top1": 0.304,
+          "fixes_from_root": 5,
+          "spoils_from_root": 4,
+          "winner_outside_root_pair": 12
+        },
+        "policy_reply": {
+          "nll": 2.465669870376587,
+          "top1": 0.328,
+          "fixes_from_root": 10,
+          "spoils_from_root": 6,
+          "winner_outside_root_pair": 19
+        }
+      },
+      "paired": {
+        "endpoint_minus_root": {
+          "nll": -0.07601803541183472,
+          "top1": 0.048,
+          "nll_ci95": [
+            -0.13099253614209594,
+            -0.023952117654308696
+          ],
+          "top1_ci95": [
+            -0.008,
+            0.104
+          ]
+        },
+        "uniform_reply_minus_endpoint": {
+          "nll": 0.008768938481807709,
+          "top1": -0.04,
+          "nll_ci95": [
+            -0.03617316527366638,
+            0.05534615769982336
+          ],
+          "top1_ci95": [
+            -0.096,
+            0.016
+          ]
+        },
+        "policy_reply_minus_endpoint": {
+          "nll": -0.05524217337369919,
+          "top1": -0.016,
+          "nll_ci95": [
+            -0.11326649059299379,
+            -0.002865305891633058
+          ],
+          "top1_ci95": [
+            -0.072,
+            0.048
+          ]
+        },
+        "policy_reply_minus_uniform_reply": {
+          "nll": -0.0640111118555069,
+          "top1": 0.024,
+          "nll_ci95": [
+            -0.11504431867748499,
+            -0.015440068726241592
+          ],
+          "top1_ci95": [
+            -0.024,
+            0.08
+          ]
+        }
+      }
+    },
+    "classical/1000-1399": {
+      "games": 22,
+      "distinct_movers": 22,
+      "rating_range": [
+        1092,
+        1399
+      ],
+      "root_top2": 0.4090909090909091,
+      "root_second_rank_fraction": 0.0,
+      "arms": {
+        "root": {
+          "nll": 2.8235349655151367,
+          "top1": 0.4090909090909091,
+          "fixes_from_root": 0,
+          "spoils_from_root": 0,
+          "winner_outside_root_pair": 0
+        },
+        "endpoint": {
+          "nll": 2.715930461883545,
+          "top1": 0.3181818181818182,
+          "fixes_from_root": 0,
+          "spoils_from_root": 2,
+          "winner_outside_root_pair": 2
+        },
+        "uniform_reply": {
+          "nll": 2.802563190460205,
+          "top1": 0.2727272727272727,
+          "fixes_from_root": 0,
+          "spoils_from_root": 3,
+          "winner_outside_root_pair": 3
+        },
+        "policy_reply": {
+          "nll": 2.7506861686706543,
+          "top1": 0.3181818181818182,
+          "fixes_from_root": 0,
+          "spoils_from_root": 2,
+          "winner_outside_root_pair": 2
+        }
+      },
+      "paired": {
+        "endpoint_minus_root": {
+          "nll": -0.10760445147752762,
+          "top1": -0.09090909090909091,
+          "nll_ci95": [
+            -0.21873244500973008,
+            -0.0032683711160313373
+          ],
+          "top1_ci95": [
+            -0.22727272727272727,
+            0.0
+          ]
+        },
+        "uniform_reply_minus_endpoint": {
+          "nll": 0.08663277328014374,
+          "top1": -0.045454545454545456,
+          "nll_ci95": [
+            -0.0038178984414447403,
+            0.18633106323805723
+          ],
+          "top1_ci95": [
+            -0.13636363636363635,
+            0.0
+          ]
+        },
+        "policy_reply_minus_endpoint": {
+          "nll": 0.03475562110543251,
+          "top1": 0.0,
+          "nll_ci95": [
+            -0.01715427169745619,
+            0.08889642730355261
+          ],
+          "top1_ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "policy_reply_minus_uniform_reply": {
+          "nll": -0.051877155900001526,
+          "top1": 0.045454545454545456,
+          "nll_ci95": [
+            -0.16047965938394718,
+            0.0535080313682556
+          ],
+          "top1_ci95": [
+            0.0,
+            0.13636363636363635
+          ]
+        }
+      }
+    },
+    "1400-1699": {
+      "games": 272,
+      "distinct_movers": 269,
+      "rating_range": [
+        1400,
+        1696
+      ],
+      "root_top2": 0.3125,
+      "root_second_rank_fraction": 0.09558823529411764,
+      "arms": {
+        "root": {
+          "nll": 2.9264540672302246,
+          "top1": 0.21691176470588236,
+          "fixes_from_root": 0,
+          "spoils_from_root": 0,
+          "winner_outside_root_pair": 0
+        },
+        "endpoint": {
+          "nll": 2.8487212657928467,
+          "top1": 0.23161764705882354,
+          "fixes_from_root": 10,
+          "spoils_from_root": 6,
+          "winner_outside_root_pair": 21
+        },
+        "uniform_reply": {
+          "nll": 2.8917112350463867,
+          "top1": 0.21323529411764705,
+          "fixes_from_root": 5,
+          "spoils_from_root": 6,
+          "winner_outside_root_pair": 6
+        },
+        "policy_reply": {
+          "nll": 2.856952667236328,
+          "top1": 0.21323529411764705,
+          "fixes_from_root": 10,
+          "spoils_from_root": 11,
+          "winner_outside_root_pair": 40
+        }
+      },
+      "paired": {
+        "endpoint_minus_root": {
+          "nll": -0.07773247361183167,
+          "top1": 0.014705882352941176,
+          "nll_ci95": [
+            -0.10455269199172856,
+            -0.049825703485540176
+          ],
+          "top1_ci95": [
+            -0.014705882352941176,
+            0.040533088235294036
+          ]
+        },
+        "uniform_reply_minus_endpoint": {
+          "nll": 0.042989861220121384,
+          "top1": -0.01838235294117647,
+          "nll_ci95": [
+            0.019724578944527928,
+            0.06889127653677646
+          ],
+          "top1_ci95": [
+            -0.04779411764705882,
+            0.011029411764705883
+          ]
+        },
+        "policy_reply_minus_endpoint": {
+          "nll": 0.00823134370148182,
+          "top1": -0.01838235294117647,
+          "nll_ci95": [
+            -0.01626010522869525,
+            0.03658345501102945
+          ],
+          "top1_ci95": [
+            -0.04779411764705882,
+            0.007444852941176387
+          ]
+        },
+        "policy_reply_minus_uniform_reply": {
+          "nll": -0.034758515655994415,
+          "top1": 0.0,
+          "nll_ci95": [
+            -0.06348522183697616,
+            -0.0038221456783289532
+          ],
+          "top1_ci95": [
+            -0.025735294117647058,
+            0.022150735294117565
+          ]
+        }
+      }
+    },
+    "blitz/1400-1699": {
+      "games": 121,
+      "distinct_movers": 119,
+      "rating_range": [
+        1401,
+        1696
+      ],
+      "root_top2": 0.2892561983471074,
+      "root_second_rank_fraction": 0.09090909090909091,
+      "arms": {
+        "root": {
+          "nll": 2.9751017093658447,
+          "top1": 0.19834710743801653,
+          "fixes_from_root": 0,
+          "spoils_from_root": 0,
+          "winner_outside_root_pair": 0
+        },
+        "endpoint": {
+          "nll": 2.9258217811584473,
+          "top1": 0.2231404958677686,
+          "fixes_from_root": 5,
+          "spoils_from_root": 2,
+          "winner_outside_root_pair": 8
+        },
+        "uniform_reply": {
+          "nll": 2.9390347003936768,
+          "top1": 0.19008264462809918,
+          "fixes_from_root": 1,
+          "spoils_from_root": 2,
+          "winner_outside_root_pair": 2
+        },
+        "policy_reply": {
+          "nll": 2.912323474884033,
+          "top1": 0.19834710743801653,
+          "fixes_from_root": 4,
+          "spoils_from_root": 4,
+          "winner_outside_root_pair": 17
+        }
+      },
+      "paired": {
+        "endpoint_minus_root": {
+          "nll": -0.0492800809442997,
+          "top1": 0.024793388429752067,
+          "nll_ci95": [
+            -0.08889496416192162,
+            -0.009074272559416953
+          ],
+          "top1_ci95": [
+            -0.01652892561983471,
+            0.0743801652892562
+          ]
+        },
+        "uniform_reply_minus_endpoint": {
+          "nll": 0.013212550431489944,
+          "top1": -0.03305785123966942,
+          "nll_ci95": [
+            -0.01832747820895627,
+            0.04413088699225489
+          ],
+          "top1_ci95": [
+            -0.0743801652892562,
+            0.008264462809917356
+          ]
+        },
+        "policy_reply_minus_endpoint": {
+          "nll": -0.013498499058187008,
+          "top1": -0.024793388429752067,
+          "nll_ci95": [
+            -0.03861073034946337,
+            0.01100388200076158
+          ],
+          "top1_ci95": [
+            -0.06611570247933884,
+            0.008264462809917356
+          ]
+        },
+        "policy_reply_minus_uniform_reply": {
+          "nll": -0.026711050420999527,
+          "top1": 0.008264462809917356,
+          "nll_ci95": [
+            -0.06569607156859941,
+            0.010777730380823785
+          ],
+          "top1_ci95": [
+            -0.03305785123966942,
+            0.04132231404958678
+          ]
+        }
+      }
+    },
+    "rapid/1400-1699": {
+      "games": 126,
+      "distinct_movers": 126,
+      "rating_range": [
+        1401,
+        1696
+      ],
+      "root_top2": 0.30158730158730157,
+      "root_second_rank_fraction": 0.10317460317460317,
+      "arms": {
+        "root": {
+          "nll": 2.9655935764312744,
+          "top1": 0.1984126984126984,
+          "fixes_from_root": 0,
+          "spoils_from_root": 0,
+          "winner_outside_root_pair": 0
+        },
+        "endpoint": {
+          "nll": 2.865969181060791,
+          "top1": 0.21428571428571427,
+          "fixes_from_root": 4,
+          "spoils_from_root": 2,
+          "winner_outside_root_pair": 11
+        },
+        "uniform_reply": {
+          "nll": 2.9302432537078857,
+          "top1": 0.20634920634920634,
+          "fixes_from_root": 4,
+          "spoils_from_root": 3,
+          "winner_outside_root_pair": 3
+        },
+        "policy_reply": {
+          "nll": 2.8884823322296143,
+          "top1": 0.1984126984126984,
+          "fixes_from_root": 5,
+          "spoils_from_root": 5,
+          "winner_outside_root_pair": 19
+        }
+      },
+      "paired": {
+        "endpoint_minus_root": {
+          "nll": -0.09962388873100281,
+          "top1": 0.015873015873015872,
+          "nll_ci95": [
+            -0.14494356890282933,
+            -0.05569956665119481
+          ],
+          "top1_ci95": [
+            -0.023809523809523808,
+            0.05555555555555555
+          ]
+        },
+        "uniform_reply_minus_endpoint": {
+          "nll": 0.06427401304244995,
+          "top1": -0.007936507936507936,
+          "nll_ci95": [
+            0.022143385503145437,
+            0.11134501228493356
+          ],
+          "top1_ci95": [
+            -0.05555555555555555,
+            0.03968253968253968
+          ]
+        },
+        "policy_reply_minus_endpoint": {
+          "nll": 0.0225125290453434,
+          "top1": -0.015873015873015872,
+          "nll_ci95": [
+            -0.0202577657879345,
+            0.07284771890512533
+          ],
+          "top1_ci95": [
+            -0.06349206349206349,
+            0.023809523809523808
+          ]
+        },
+        "policy_reply_minus_uniform_reply": {
+          "nll": -0.04176148772239685,
+          "top1": -0.007936507936507936,
+          "nll_ci95": [
+            -0.09273831680535324,
+            0.009232911183720542
+          ],
+          "top1_ci95": [
+            -0.03968253968253968,
+            0.023809523809523808
+          ]
+        }
+      }
+    },
+    "classical/1400-1699": {
+      "games": 25,
+      "distinct_movers": 24,
+      "rating_range": [
+        1400,
+        1691
+      ],
+      "root_top2": 0.48,
+      "root_second_rank_fraction": 0.08,
+      "arms": {
+        "root": {
+          "nll": 2.493734836578369,
+          "top1": 0.4,
+          "fixes_from_root": 0,
+          "spoils_from_root": 0,
+          "winner_outside_root_pair": 0
+        },
+        "endpoint": {
+          "nll": 2.388625383377075,
+          "top1": 0.36,
+          "fixes_from_root": 1,
+          "spoils_from_root": 2,
+          "winner_outside_root_pair": 2
+        },
+        "uniform_reply": {
+          "nll": 2.4684653282165527,
+          "top1": 0.36,
+          "fixes_from_root": 0,
+          "spoils_from_root": 1,
+          "winner_outside_root_pair": 1
+        },
+        "policy_reply": {
+          "nll": 2.4300522804260254,
+          "top1": 0.36,
+          "fixes_from_root": 1,
+          "spoils_from_root": 2,
+          "winner_outside_root_pair": 4
+        }
+      },
+      "paired": {
+        "endpoint_minus_root": {
+          "nll": -0.10510925948619843,
+          "top1": -0.04,
+          "nll_ci95": [
+            -0.19323149024695158,
+            -0.025606211122125393
+          ],
+          "top1_ci95": [
+            -0.16,
+            0.08
+          ]
+        },
+        "uniform_reply_minus_endpoint": {
+          "nll": 0.07983985543251038,
+          "top1": 0.0,
+          "nll_ci95": [
+            0.0131340411901474,
+            0.15237670552730562
+          ],
+          "top1_ci95": [
+            -0.12,
+            0.12
+          ]
+        },
+        "policy_reply_minus_endpoint": {
+          "nll": 0.04142660275101662,
+          "top1": 0.0,
+          "nll_ci95": [
+            -0.05307517510652542,
+            0.14672301974147556
+          ],
+          "top1_ci95": [
+            -0.12,
+            0.12
+          ]
+        },
+        "policy_reply_minus_uniform_reply": {
+          "nll": -0.03841325268149376,
+          "top1": 0.0,
+          "nll_ci95": [
+            -0.1314242333769798,
+            0.054865354537963824
+          ],
+          "top1_ci95": [
+            -0.12,
+            0.12
+          ]
+        }
+      }
+    },
+    "1700-1999": {
+      "games": 236,
+      "distinct_movers": 231,
+      "rating_range": [
+        1702,
+        1999
+      ],
+      "root_top2": 0.3220338983050847,
+      "root_second_rank_fraction": 0.1059322033898305,
+      "arms": {
+        "root": {
+          "nll": 2.9320099353790283,
+          "top1": 0.21610169491525424,
+          "fixes_from_root": 0,
+          "spoils_from_root": 0,
+          "winner_outside_root_pair": 0
+        },
+        "endpoint": {
+          "nll": 2.897010087966919,
+          "top1": 0.2330508474576271,
+          "fixes_from_root": 10,
+          "spoils_from_root": 6,
+          "winner_outside_root_pair": 21
+        },
+        "uniform_reply": {
+          "nll": 2.9221160411834717,
+          "top1": 0.2245762711864407,
+          "fixes_from_root": 8,
+          "spoils_from_root": 6,
+          "winner_outside_root_pair": 15
+        },
+        "policy_reply": {
+          "nll": 2.8769924640655518,
+          "top1": 0.23728813559322035,
+          "fixes_from_root": 9,
+          "spoils_from_root": 4,
+          "winner_outside_root_pair": 25
+        }
+      },
+      "paired": {
+        "endpoint_minus_root": {
+          "nll": -0.034999895840883255,
+          "top1": 0.01694915254237288,
+          "nll_ci95": [
+            -0.06975370356339519,
+            9.49439797865328e-06
+          ],
+          "top1_ci95": [
+            -0.012711864406779662,
+            0.05084745762711865
+          ]
+        },
+        "uniform_reply_minus_endpoint": {
+          "nll": 0.025105640292167664,
+          "top1": -0.00847457627118644,
+          "nll_ci95": [
+            -0.004930388744352227,
+            0.056114107633988226
+          ],
+          "top1_ci95": [
+            -0.03389830508474576,
+            0.01694915254237288
+          ]
+        },
+        "policy_reply_minus_endpoint": {
+          "nll": -0.020018117502331734,
+          "top1": 0.00423728813559322,
+          "nll_ci95": [
+            -0.04622319495025233,
+            0.009101252928494586
+          ],
+          "top1_ci95": [
+            -0.00847457627118644,
+            0.01694915254237288
+          ]
+        },
+        "policy_reply_minus_uniform_reply": {
+          "nll": -0.045123759657144547,
+          "top1": 0.012711864406779662,
+          "nll_ci95": [
+            -0.07400275254898342,
+            -0.016500547501037563
+          ],
+          "top1_ci95": [
+            -0.00847457627118644,
+            0.03389830508474576
+          ]
+        }
+      }
+    },
+    "blitz/1700-1999": {
+      "games": 127,
+      "distinct_movers": 124,
+      "rating_range": [
+        1707,
+        1999
+      ],
+      "root_top2": 0.29133858267716534,
+      "root_second_rank_fraction": 0.07874015748031496,
+      "arms": {
+        "root": {
+          "nll": 3.0184719562530518,
+          "top1": 0.2125984251968504,
+          "fixes_from_root": 0,
+          "spoils_from_root": 0,
+          "winner_outside_root_pair": 0
+        },
+        "endpoint": {
+          "nll": 2.966796398162842,
+          "top1": 0.23622047244094488,
+          "fixes_from_root": 4,
+          "spoils_from_root": 1,
+          "winner_outside_root_pair": 15
+        },
+        "uniform_reply": {
+          "nll": 2.9776480197906494,
+          "top1": 0.2283464566929134,
+          "fixes_from_root": 4,
+          "spoils_from_root": 2,
+          "winner_outside_root_pair": 10
+        },
+        "policy_reply": {
+          "nll": 2.928750514984131,
+          "top1": 0.2440944881889764,
+          "fixes_from_root": 4,
+          "spoils_from_root": 0,
+          "winner_outside_root_pair": 17
+        }
+      },
+      "paired": {
+        "endpoint_minus_root": {
+          "nll": -0.05167556554079056,
+          "top1": 0.023622047244094488,
+          "nll_ci95": [
+            -0.0980126296793382,
+            -0.004941572078804349
+          ],
+          "top1_ci95": [
+            -0.007874015748031496,
+            0.06299212598425197
+          ]
+        },
+        "uniform_reply_minus_endpoint": {
+          "nll": 0.010851351544260979,
+          "top1": -0.007874015748031496,
+          "nll_ci95": [
+            -0.025310793771283834,
+            0.044345125350661166
+          ],
+          "top1_ci95": [
+            -0.03937007874015748,
+            0.023622047244094488
+          ]
+        },
+        "policy_reply_minus_endpoint": {
+          "nll": -0.03804606944322586,
+          "top1": 0.007874015748031496,
+          "nll_ci95": [
+            -0.07286202393061532,
+            -0.010104847957534116
+          ],
+          "top1_ci95": [
+            0.0,
+            0.031496062992125984
+          ]
+        },
+        "policy_reply_minus_uniform_reply": {
+          "nll": -0.04889741912484169,
+          "top1": 0.015748031496062992,
+          "nll_ci95": [
+            -0.08992210648015259,
+            -0.008363356095130059
+          ],
+          "top1_ci95": [
+            -0.015748031496062992,
+            0.047244094488188976
+          ]
+        }
+      }
+    },
+    "rapid/1700-1999": {
+      "games": 91,
+      "distinct_movers": 89,
+      "rating_range": [
+        1707,
+        1998
+      ],
+      "root_top2": 0.38461538461538464,
+      "root_second_rank_fraction": 0.15384615384615385,
+      "arms": {
+        "root": {
+          "nll": 2.7336316108703613,
+          "top1": 0.23076923076923078,
+          "fixes_from_root": 0,
+          "spoils_from_root": 0,
+          "winner_outside_root_pair": 0
+        },
+        "endpoint": {
+          "nll": 2.7116942405700684,
+          "top1": 0.25274725274725274,
+          "fixes_from_root": 5,
+          "spoils_from_root": 3,
+          "winner_outside_root_pair": 3
+        },
+        "uniform_reply": {
+          "nll": 2.7451117038726807,
+          "top1": 0.24175824175824176,
+          "fixes_from_root": 4,
+          "spoils_from_root": 3,
+          "winner_outside_root_pair": 4
+        },
+        "policy_reply": {
+          "nll": 2.7089624404907227,
+          "top1": 0.24175824175824176,
+          "fixes_from_root": 4,
+          "spoils_from_root": 3,
+          "winner_outside_root_pair": 6
+        }
+      },
+      "paired": {
+        "endpoint_minus_root": {
+          "nll": -0.02193714678287506,
+          "top1": 0.02197802197802198,
+          "nll_ci95": [
+            -0.08515430120648919,
+            0.04266924679811511
+          ],
+          "top1_ci95": [
+            -0.03324175824175823,
+            0.07692307692307693
+          ]
+        },
+        "uniform_reply_minus_endpoint": {
+          "nll": 0.03341742232441902,
+          "top1": -0.01098901098901099,
+          "nll_ci95": [
+            -0.021368205293521774,
+            0.07889770899827662
+          ],
+          "top1_ci95": [
+            -0.04395604395604396,
+            0.02197802197802198
+          ]
+        },
+        "policy_reply_minus_endpoint": {
+          "nll": -0.0027318589854985476,
+          "top1": -0.01098901098901099,
+          "nll_ci95": [
+            -0.0537799003534019,
+            0.05160188512508191
+          ],
+          "top1_ci95": [
+            -0.03296703296703297,
+            0.0
+          ]
+        },
+        "policy_reply_minus_uniform_reply": {
+          "nll": -0.0361492745578289,
+          "top1": 0.0,
+          "nll_ci95": [
+            -0.0855901324896367,
+            0.010762917024216473
+          ],
+          "top1_ci95": [
+            -0.03296703296703297,
+            0.03296703296703297
+          ]
+        }
+      }
+    },
+    "classical/1700-1999": {
+      "games": 18,
+      "distinct_movers": 18,
+      "rating_range": [
+        1702,
+        1956
+      ],
+      "root_top2": 0.2222222222222222,
+      "root_second_rank_fraction": 0.05555555555555555,
+      "arms": {
+        "root": {
+          "nll": 3.32488751411438,
+          "top1": 0.16666666666666666,
+          "fixes_from_root": 0,
+          "spoils_from_root": 0,
+          "winner_outside_root_pair": 0
+        },
+        "endpoint": {
+          "nll": 3.3415043354034424,
+          "top1": 0.1111111111111111,
+          "fixes_from_root": 1,
+          "spoils_from_root": 2,
+          "winner_outside_root_pair": 3
+        },
+        "uniform_reply": {
+          "nll": 3.425161361694336,
+          "top1": 0.1111111111111111,
+          "fixes_from_root": 0,
+          "spoils_from_root": 1,
+          "winner_outside_root_pair": 1
+        },
+        "policy_reply": {
+          "nll": 3.3612921237945557,
+          "top1": 0.16666666666666666,
+          "fixes_from_root": 1,
+          "spoils_from_root": 1,
+          "winner_outside_root_pair": 2
+        }
+      },
+      "paired": {
+        "endpoint_minus_root": {
+          "nll": 0.01661674864590168,
+          "top1": -0.05555555555555555,
+          "nll_ci95": [
+            -0.11464117699199253,
+            0.15036865605248342
+          ],
+          "top1_ci95": [
+            -0.2222222222222222,
+            0.1111111111111111
+          ]
+        },
+        "uniform_reply_minus_endpoint": {
+          "nll": 0.0836569145321846,
+          "top1": 0.0,
+          "nll_ci95": [
+            -0.05702890704075495,
+            0.23414918134609855
+          ],
+          "top1_ci95": [
+            -0.16666666666666666,
+            0.16666666666666666
+          ]
+        },
+        "policy_reply_minus_endpoint": {
+          "nll": 0.01978743076324463,
+          "top1": 0.05555555555555555,
+          "nll_ci95": [
+            -0.061483291453785366,
+            0.11258284151554107
+          ],
+          "top1_ci95": [
+            0.0,
+            0.16666666666666666
+          ]
+        },
+        "policy_reply_minus_uniform_reply": {
+          "nll": -0.06386948376893997,
+          "top1": 0.05555555555555555,
+          "nll_ci95": [
+            -0.18265937897894116,
+            0.061172272927231215
+          ],
+          "top1_ci95": [
+            0.0,
+            0.16666666666666666
+          ]
+        }
+      }
+    },
+    "2000-2199": {
+      "games": 365,
+      "distinct_movers": 343,
+      "rating_range": [
+        2000,
+        2199
+      ],
+      "root_top2": 0.26575342465753427,
+      "root_second_rank_fraction": 0.07945205479452055,
+      "arms": {
+        "root": {
+          "nll": 3.073838472366333,
+          "top1": 0.1863013698630137,
+          "fixes_from_root": 0,
+          "spoils_from_root": 0,
+          "winner_outside_root_pair": 0
+        },
+        "endpoint": {
+          "nll": 3.0286567211151123,
+          "top1": 0.19452054794520549,
+          "fixes_from_root": 16,
+          "spoils_from_root": 13,
+          "winner_outside_root_pair": 27
+        },
+        "uniform_reply": {
+          "nll": 3.0614538192749023,
+          "top1": 0.19452054794520549,
+          "fixes_from_root": 9,
+          "spoils_from_root": 6,
+          "winner_outside_root_pair": 15
+        },
+        "policy_reply": {
+          "nll": 3.0291035175323486,
+          "top1": 0.2054794520547945,
+          "fixes_from_root": 15,
+          "spoils_from_root": 8,
+          "winner_outside_root_pair": 36
+        }
+      },
+      "paired": {
+        "endpoint_minus_root": {
+          "nll": -0.04518194869160652,
+          "top1": 0.00821917808219178,
+          "nll_ci95": [
+            -0.06952602938583044,
+            -0.021132189734545476
+          ],
+          "top1_ci95": [
+            -0.019178082191780823,
+            0.038356164383561646
+          ]
+        },
+        "uniform_reply_minus_endpoint": {
+          "nll": 0.03279735520482063,
+          "top1": 0.0,
+          "nll_ci95": [
+            0.008200360861134855,
+            0.059798079063631084
+          ],
+          "top1_ci95": [
+            -0.0273972602739726,
+            0.0273972602739726
+          ]
+        },
+        "policy_reply_minus_endpoint": {
+          "nll": 0.0004467346880119294,
+          "top1": 0.010958904109589041,
+          "nll_ci95": [
+            -0.024409571806708833,
+            0.025011248463535137
+          ],
+          "top1_ci95": [
+            -0.010958904109589041,
+            0.03561643835616438
+          ]
+        },
+        "policy_reply_minus_uniform_reply": {
+          "nll": -0.03235062211751938,
+          "top1": 0.010958904109589041,
+          "nll_ci95": [
+            -0.05875226339146699,
+            -0.0030031985302187854
+          ],
+          "top1_ci95": [
+            -0.0136986301369863,
+            0.03561643835616438
+          ]
+        }
+      }
+    },
+    "blitz/2000-2199": {
+      "games": 279,
+      "distinct_movers": 260,
+      "rating_range": [
+        2000,
+        2199
+      ],
+      "root_top2": 0.25089605734767023,
+      "root_second_rank_fraction": 0.07168458781362007,
+      "arms": {
+        "root": {
+          "nll": 3.1028358936309814,
+          "top1": 0.17921146953405018,
+          "fixes_from_root": 0,
+          "spoils_from_root": 0,
+          "winner_outside_root_pair": 0
+        },
+        "endpoint": {
+          "nll": 3.0596752166748047,
+          "top1": 0.17562724014336917,
+          "fixes_from_root": 9,
+          "spoils_from_root": 10,
+          "winner_outside_root_pair": 23
+        },
+        "uniform_reply": {
+          "nll": 3.095301389694214,
+          "top1": 0.1827956989247312,
+          "fixes_from_root": 6,
+          "spoils_from_root": 5,
+          "winner_outside_root_pair": 12
+        },
+        "policy_reply": {
+          "nll": 3.056987762451172,
+          "top1": 0.1971326164874552,
+          "fixes_from_root": 11,
+          "spoils_from_root": 6,
+          "winner_outside_root_pair": 30
+        }
+      },
+      "paired": {
+        "endpoint_minus_root": {
+          "nll": -0.04316061735153198,
+          "top1": -0.0035842293906810036,
+          "nll_ci95": [
+            -0.06899176245174742,
+            -0.016274355091555146
+          ],
+          "top1_ci95": [
+            -0.03225806451612903,
+            0.025089605734767026
+          ]
+        },
+        "uniform_reply_minus_endpoint": {
+          "nll": 0.03562583029270172,
+          "top1": 0.007168458781362007,
+          "nll_ci95": [
+            0.0100448906902344,
+            0.06378456907460339
+          ],
+          "top1_ci95": [
+            -0.025089605734767026,
+            0.035842293906810034
+          ]
+        },
+        "policy_reply_minus_endpoint": {
+          "nll": -0.002687562722712755,
+          "top1": 0.021505376344086023,
+          "nll_ci95": [
+            -0.030945548007605215,
+            0.02932705541598646
+          ],
+          "top1_ci95": [
+            -0.007168458781362007,
+            0.04659498207885305
+          ]
+        },
+        "policy_reply_minus_uniform_reply": {
+          "nll": -0.03831338882446289,
+          "top1": 0.014336917562724014,
+          "nll_ci95": [
+            -0.06806215884057158,
+            -0.0044722907815969845
+          ],
+          "top1_ci95": [
+            -0.017921146953405017,
+            0.04310035842293899
+          ]
+        }
+      }
+    },
+    "rapid/2000-2199": {
+      "games": 84,
+      "distinct_movers": 81,
+      "rating_range": [
+        2000,
+        2191
+      ],
+      "root_top2": 0.32142857142857145,
+      "root_second_rank_fraction": 0.10714285714285714,
+      "arms": {
+        "root": {
+          "nll": 2.970630168914795,
+          "top1": 0.21428571428571427,
+          "fixes_from_root": 0,
+          "spoils_from_root": 0,
+          "winner_outside_root_pair": 0
+        },
+        "endpoint": {
+          "nll": 2.917445659637451,
+          "top1": 0.2619047619047619,
+          "fixes_from_root": 7,
+          "spoils_from_root": 3,
+          "winner_outside_root_pair": 4
+        },
+        "uniform_reply": {
+          "nll": 2.9416091442108154,
+          "top1": 0.23809523809523808,
+          "fixes_from_root": 3,
+          "spoils_from_root": 1,
+          "winner_outside_root_pair": 3
+        },
+        "policy_reply": {
+          "nll": 2.93092942237854,
+          "top1": 0.23809523809523808,
+          "fixes_from_root": 4,
+          "spoils_from_root": 2,
+          "winner_outside_root_pair": 6
+        }
+      },
+      "paired": {
+        "endpoint_minus_root": {
+          "nll": -0.05318428948521614,
+          "top1": 0.047619047619047616,
+          "nll_ci95": [
+            -0.11541747361687678,
+            0.01233468990373823
+          ],
+          "top1_ci95": [
+            -0.023809523809523808,
+            0.11904761904761904
+          ]
+        },
+        "uniform_reply_minus_endpoint": {
+          "nll": 0.024163061752915382,
+          "top1": -0.023809523809523808,
+          "nll_ci95": [
+            -0.028588984152745633,
+            0.0772602141613052
+          ],
+          "top1_ci95": [
+            -0.09523809523809523,
+            0.047619047619047616
+          ]
+        },
+        "policy_reply_minus_endpoint": {
+          "nll": 0.013483687303960323,
+          "top1": -0.023809523809523808,
+          "nll_ci95": [
+            -0.03756429198685856,
+            0.06722386405315427
+          ],
+          "top1_ci95": [
+            -0.08333333333333333,
+            0.03571428571428571
+          ]
+        },
+        "policy_reply_minus_uniform_reply": {
+          "nll": -0.01067937258630991,
+          "top1": 0.0,
+          "nll_ci95": [
+            -0.05669479366125805,
+            0.04288881985204558
+          ],
+          "top1_ci95": [
+            -0.03571428571428571,
+            0.03571428571428571
+          ]
+        }
+      }
+    },
+    "classical/2000-2199": {
+      "games": 2,
+      "distinct_movers": 2,
+      "rating_range": [
+        2026,
+        2121
+      ],
+      "root_top2": 0.0,
+      "root_second_rank_fraction": 0.0,
+      "arms": {
+        "root": {
+          "nll": 3.363455295562744,
+          "top1": 0.0,
+          "fixes_from_root": 0,
+          "spoils_from_root": 0,
+          "winner_outside_root_pair": 0
+        },
+        "endpoint": {
+          "nll": 3.3723955154418945,
+          "top1": 0.0,
+          "fixes_from_root": 0,
+          "spoils_from_root": 0,
+          "winner_outside_root_pair": 0
+        },
+        "uniform_reply": {
+          "nll": 3.373260974884033,
+          "top1": 0.0,
+          "fixes_from_root": 0,
+          "spoils_from_root": 0,
+          "winner_outside_root_pair": 0
+        },
+        "policy_reply": {
+          "nll": 3.2625246047973633,
+          "top1": 0.0,
+          "fixes_from_root": 0,
+          "spoils_from_root": 0,
+          "winner_outside_root_pair": 0
+        }
+      },
+      "paired": {
+        "endpoint_minus_root": {
+          "nll": 0.008940339088439941,
+          "top1": 0.0
+        },
+        "uniform_reply_minus_endpoint": {
+          "nll": 0.0008654594421386719,
+          "top1": 0.0
+        },
+        "policy_reply_minus_endpoint": {
+          "nll": -0.10987091064453125,
+          "top1": 0.0
+        },
+        "policy_reply_minus_uniform_reply": {
+          "nll": -0.11073637008666992,
+          "top1": 0.0
+        }
+      }
+    },
+    "2200-2399": {
+      "games": 101,
+      "distinct_movers": 97,
+      "rating_range": [
+        2200,
+        2397
+      ],
+      "root_top2": 0.27722772277227725,
+      "root_second_rank_fraction": 0.09900990099009901,
+      "arms": {
+        "root": {
+          "nll": 2.931565284729004,
+          "top1": 0.1782178217821782,
+          "fixes_from_root": 0,
+          "spoils_from_root": 0,
+          "winner_outside_root_pair": 0
+        },
+        "endpoint": {
+          "nll": 2.8511111736297607,
+          "top1": 0.25742574257425743,
+          "fixes_from_root": 10,
+          "spoils_from_root": 2,
+          "winner_outside_root_pair": 10
+        },
+        "uniform_reply": {
+          "nll": 2.914311408996582,
+          "top1": 0.18811881188118812,
+          "fixes_from_root": 4,
+          "spoils_from_root": 3,
+          "winner_outside_root_pair": 9
+        },
+        "policy_reply": {
+          "nll": 2.837935447692871,
+          "top1": 0.22772277227722773,
+          "fixes_from_root": 8,
+          "spoils_from_root": 3,
+          "winner_outside_root_pair": 16
+        }
+      },
+      "paired": {
+        "endpoint_minus_root": {
+          "nll": -0.08045469224452972,
+          "top1": 0.07920792079207921,
+          "nll_ci95": [
+            -0.13232498412380123,
+            -0.03407153618512768
+          ],
+          "top1_ci95": [
+            0.019801980198019802,
+            0.1485148514851485
+          ]
+        },
+        "uniform_reply_minus_endpoint": {
+          "nll": 0.0632009357213974,
+          "top1": -0.06930693069306931,
+          "nll_ci95": [
+            0.025623325516681863,
+            0.10813438706468827
+          ],
+          "top1_ci95": [
+            -0.12871287128712872,
+            -0.009900990099009901
+          ]
+        },
+        "policy_reply_minus_endpoint": {
+          "nll": -0.013175355270504951,
+          "top1": -0.0297029702970297,
+          "nll_ci95": [
+            -0.04366655668409744,
+            0.02028044857601128
+          ],
+          "top1_ci95": [
+            -0.0891089108910891,
+            0.019801980198019802
+          ]
+        },
+        "policy_reply_minus_uniform_reply": {
+          "nll": -0.0763762965798378,
+          "top1": 0.039603960396039604,
+          "nll_ci95": [
+            -0.12619049602953514,
+            -0.03513031331176806
+          ],
+          "top1_ci95": [
+            -0.009900990099009901,
+            0.09900990099009901
+          ]
+        }
+      }
+    },
+    "blitz/2200-2399": {
+      "games": 81,
+      "distinct_movers": 77,
+      "rating_range": [
+        2200,
+        2397
+      ],
+      "root_top2": 0.2716049382716049,
+      "root_second_rank_fraction": 0.1111111111111111,
+      "arms": {
+        "root": {
+          "nll": 2.9168143272399902,
+          "top1": 0.16049382716049382,
+          "fixes_from_root": 0,
+          "spoils_from_root": 0,
+          "winner_outside_root_pair": 0
+        },
+        "endpoint": {
+          "nll": 2.8198328018188477,
+          "top1": 0.25925925925925924,
+          "fixes_from_root": 10,
+          "spoils_from_root": 2,
+          "winner_outside_root_pair": 10
+        },
+        "uniform_reply": {
+          "nll": 2.8933451175689697,
+          "top1": 0.1728395061728395,
+          "fixes_from_root": 4,
+          "spoils_from_root": 3,
+          "winner_outside_root_pair": 8
+        },
+        "policy_reply": {
+          "nll": 2.804598093032837,
+          "top1": 0.24691358024691357,
+          "fixes_from_root": 8,
+          "spoils_from_root": 1,
+          "winner_outside_root_pair": 12
+        }
+      },
+      "paired": {
+        "endpoint_minus_root": {
+          "nll": -0.09698182344436646,
+          "top1": 0.09876543209876543,
+          "nll_ci95": [
+            -0.1515771606270178,
+            -0.04566591829061509
+          ],
+          "top1_ci95": [
+            0.012345679012345678,
+            0.18518518518518517
+          ]
+        },
+        "uniform_reply_minus_endpoint": {
+          "nll": 0.07351238280534744,
+          "top1": -0.08641975308641975,
+          "nll_ci95": [
+            0.029591550742402488,
+            0.12080251489892418
+          ],
+          "top1_ci95": [
+            -0.1728395061728395,
+            -0.012345679012345678
+          ]
+        },
+        "policy_reply_minus_endpoint": {
+          "nll": -0.015234561637043953,
+          "top1": -0.012345679012345678,
+          "nll_ci95": [
+            -0.046878536487067184,
+            0.016613673262390084
+          ],
+          "top1_ci95": [
+            -0.07407407407407407,
+            0.037345679012345395
+          ]
+        },
+        "policy_reply_minus_uniform_reply": {
+          "nll": -0.08874695748090744,
+          "top1": 0.07407407407407407,
+          "nll_ci95": [
+            -0.13341246869093107,
+            -0.045877258056475814
+          ],
+          "top1_ci95": [
+            0.024691358024691357,
+            0.13580246913580246
+          ]
+        }
+      }
+    },
+    "rapid/2200-2399": {
+      "games": 20,
+      "distinct_movers": 20,
+      "rating_range": [
+        2201,
+        2342
+      ],
+      "root_top2": 0.3,
+      "root_second_rank_fraction": 0.05,
+      "arms": {
+        "root": {
+          "nll": 2.9913082122802734,
+          "top1": 0.25,
+          "fixes_from_root": 0,
+          "spoils_from_root": 0,
+          "winner_outside_root_pair": 0
+        },
+        "endpoint": {
+          "nll": 2.9777884483337402,
+          "top1": 0.25,
+          "fixes_from_root": 0,
+          "spoils_from_root": 0,
+          "winner_outside_root_pair": 0
+        },
+        "uniform_reply": {
+          "nll": 2.999228000640869,
+          "top1": 0.25,
+          "fixes_from_root": 0,
+          "spoils_from_root": 0,
+          "winner_outside_root_pair": 1
+        },
+        "policy_reply": {
+          "nll": 2.9729526042938232,
+          "top1": 0.15,
+          "fixes_from_root": 0,
+          "spoils_from_root": 2,
+          "winner_outside_root_pair": 4
+        }
+      },
+      "paired": {
+        "endpoint_minus_root": {
+          "nll": -0.013519746251404285,
+          "top1": 0.0,
+          "nll_ci95": [
+            -0.14733808159828185,
+            0.09428620725870132
+          ],
+          "top1_ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "uniform_reply_minus_endpoint": {
+          "nll": 0.02143954299390316,
+          "top1": 0.0,
+          "nll_ci95": [
+            -0.06852196924388408,
+            0.13138860315084455
+          ],
+          "top1_ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "policy_reply_minus_endpoint": {
+          "nll": -0.004835569765418768,
+          "top1": -0.1,
+          "nll_ci95": [
+            -0.10018758296966553,
+            0.0910015806555748
+          ],
+          "top1_ci95": [
+            -0.25,
+            0.0
+          ]
+        },
+        "policy_reply_minus_uniform_reply": {
+          "nll": -0.026275113224983215,
+          "top1": -0.1,
+          "nll_ci95": [
+            -0.17342756412923335,
+            0.11315464951097964
+          ],
+          "top1_ci95": [
+            -0.25,
+            0.0
+          ]
+        }
+      }
+    },
+    "classical/2200-2399": {
+      "games": 0
+    },
+    "2400-2599": {
+      "games": 36,
+      "distinct_movers": 32,
+      "rating_range": [
+        2406,
+        2583
+      ],
+      "root_top2": 0.2777777777777778,
+      "root_second_rank_fraction": 0.1111111111111111,
+      "arms": {
+        "root": {
+          "nll": 3.164000988006592,
+          "top1": 0.16666666666666666,
+          "fixes_from_root": 0,
+          "spoils_from_root": 0,
+          "winner_outside_root_pair": 0
+        },
+        "endpoint": {
+          "nll": 3.079385280609131,
+          "top1": 0.16666666666666666,
+          "fixes_from_root": 2,
+          "spoils_from_root": 2,
+          "winner_outside_root_pair": 3
+        },
+        "uniform_reply": {
+          "nll": 3.173142671585083,
+          "top1": 0.1388888888888889,
+          "fixes_from_root": 0,
+          "spoils_from_root": 1,
+          "winner_outside_root_pair": 2
+        },
+        "policy_reply": {
+          "nll": 3.0580132007598877,
+          "top1": 0.2222222222222222,
+          "fixes_from_root": 3,
+          "spoils_from_root": 1,
+          "winner_outside_root_pair": 5
+        }
+      },
+      "paired": {
+        "endpoint_minus_root": {
+          "nll": -0.08461573719978333,
+          "top1": 0.0,
+          "nll_ci95": [
+            -0.14423223650082947,
+            -0.014096347128765464
+          ],
+          "top1_ci95": [
+            -0.1111111111111111,
+            0.1111111111111111
+          ]
+        },
+        "uniform_reply_minus_endpoint": {
+          "nll": 0.09375742822885513,
+          "top1": -0.027777777777777776,
+          "nll_ci95": [
+            -0.0008912636691497432,
+            0.22872285687157673
+          ],
+          "top1_ci95": [
+            -0.1111111111111111,
+            0.05555555555555555
+          ]
+        },
+        "policy_reply_minus_endpoint": {
+          "nll": -0.021372191607952118,
+          "top1": 0.05555555555555555,
+          "nll_ci95": [
+            -0.11981618644462691,
+            0.0844678094714052
+          ],
+          "top1_ci95": [
+            0.0,
+            0.1388888888888889
+          ]
+        },
+        "policy_reply_minus_uniform_reply": {
+          "nll": -0.11512962728738785,
+          "top1": 0.08333333333333333,
+          "nll_ci95": [
+            -0.21862071002316144,
+            -0.014741865681329137
+          ],
+          "top1_ci95": [
+            0.0,
+            0.19444444444444445
+          ]
+        }
+      }
+    },
+    "blitz/2400-2599": {
+      "games": 32,
+      "distinct_movers": 28,
+      "rating_range": [
+        2406,
+        2583
+      ],
+      "root_top2": 0.3125,
+      "root_second_rank_fraction": 0.125,
+      "arms": {
+        "root": {
+          "nll": 3.10992431640625,
+          "top1": 0.1875,
+          "fixes_from_root": 0,
+          "spoils_from_root": 0,
+          "winner_outside_root_pair": 0
+        },
+        "endpoint": {
+          "nll": 3.031386137008667,
+          "top1": 0.15625,
+          "fixes_from_root": 1,
+          "spoils_from_root": 2,
+          "winner_outside_root_pair": 2
+        },
+        "uniform_reply": {
+          "nll": 3.124558925628662,
+          "top1": 0.15625,
+          "fixes_from_root": 0,
+          "spoils_from_root": 1,
+          "winner_outside_root_pair": 2
+        },
+        "policy_reply": {
+          "nll": 3.0063843727111816,
+          "top1": 0.21875,
+          "fixes_from_root": 2,
+          "spoils_from_root": 1,
+          "winner_outside_root_pair": 4
+        }
+      },
+      "paired": {
+        "endpoint_minus_root": {
+          "nll": -0.07853798568248749,
+          "top1": -0.03125,
+          "nll_ci95": [
+            -0.15636137139517814,
+            -0.002426615566946567
+          ],
+          "top1_ci95": [
+            -0.125,
+            0.0625
+          ]
+        },
+        "uniform_reply_minus_endpoint": {
+          "nll": 0.09317267686128616,
+          "top1": 0.0,
+          "nll_ci95": [
+            -0.013599702523788436,
+            0.2558070482045877
+          ],
+          "top1_ci95": [
+            -0.0625,
+            0.09375
+          ]
+        },
+        "policy_reply_minus_endpoint": {
+          "nll": -0.025001652538776398,
+          "top1": 0.0625,
+          "nll_ci95": [
+            -0.14534646947868168,
+            0.1031299544963985
+          ],
+          "top1_ci95": [
+            0.0,
+            0.15625
+          ]
+        },
+        "policy_reply_minus_uniform_reply": {
+          "nll": -0.11817432940006256,
+          "top1": 0.0625,
+          "nll_ci95": [
+            -0.23377674631774426,
+            -0.010200838415767069
+          ],
+          "top1_ci95": [
+            0.0,
+            0.15625
+          ]
+        }
+      }
+    },
+    "rapid/2400-2599": {
+      "games": 4,
+      "distinct_movers": 4,
+      "rating_range": [
+        2412,
+        2546
+      ],
+      "root_top2": 0.0,
+      "root_second_rank_fraction": 0.0,
+      "arms": {
+        "root": {
+          "nll": 3.59661602973938,
+          "top1": 0.0,
+          "fixes_from_root": 0,
+          "spoils_from_root": 0,
+          "winner_outside_root_pair": 0
+        },
+        "endpoint": {
+          "nll": 3.463378429412842,
+          "top1": 0.25,
+          "fixes_from_root": 1,
+          "spoils_from_root": 0,
+          "winner_outside_root_pair": 1
+        },
+        "uniform_reply": {
+          "nll": 3.5618135929107666,
+          "top1": 0.0,
+          "fixes_from_root": 0,
+          "spoils_from_root": 0,
+          "winner_outside_root_pair": 0
+        },
+        "policy_reply": {
+          "nll": 3.471041679382324,
+          "top1": 0.25,
+          "fixes_from_root": 1,
+          "spoils_from_root": 0,
+          "winner_outside_root_pair": 1
+        }
+      },
+      "paired": {
+        "endpoint_minus_root": {
+          "nll": -0.1332377791404724,
+          "top1": 0.25
+        },
+        "uniform_reply_minus_endpoint": {
+          "nll": 0.0984354019165039,
+          "top1": -0.25
+        },
+        "policy_reply_minus_endpoint": {
+          "nll": 0.0076634883880615234,
+          "top1": 0.0
+        },
+        "policy_reply_minus_uniform_reply": {
+          "nll": -0.09077191352844238,
+          "top1": 0.25
+        }
+      }
+    },
+    "classical/2400-2599": {
+      "games": 0
+    },
+    "2600-2799": {
+      "games": 4,
+      "distinct_movers": 4,
+      "rating_range": [
+        2607,
+        2674
+      ],
+      "root_top2": 0.0,
+      "root_second_rank_fraction": 0.0,
+      "arms": {
+        "root": {
+          "nll": 3.7166991233825684,
+          "top1": 0.0,
+          "fixes_from_root": 0,
+          "spoils_from_root": 0,
+          "winner_outside_root_pair": 0
+        },
+        "endpoint": {
+          "nll": 3.723057985305786,
+          "top1": 0.0,
+          "fixes_from_root": 0,
+          "spoils_from_root": 0,
+          "winner_outside_root_pair": 0
+        },
+        "uniform_reply": {
+          "nll": 3.7242202758789062,
+          "top1": 0.0,
+          "fixes_from_root": 0,
+          "spoils_from_root": 0,
+          "winner_outside_root_pair": 0
+        },
+        "policy_reply": {
+          "nll": 3.676063060760498,
+          "top1": 0.0,
+          "fixes_from_root": 0,
+          "spoils_from_root": 0,
+          "winner_outside_root_pair": 1
+        }
+      },
+      "paired": {
+        "endpoint_minus_root": {
+          "nll": 0.006358802318572998,
+          "top1": 0.0
+        },
+        "uniform_reply_minus_endpoint": {
+          "nll": 0.0011622309684753418,
+          "top1": 0.0
+        },
+        "policy_reply_minus_endpoint": {
+          "nll": -0.046994805335998535,
+          "top1": 0.0
+        },
+        "policy_reply_minus_uniform_reply": {
+          "nll": -0.04815703630447388,
+          "top1": 0.0
+        }
+      }
+    },
+    "blitz/2600-2799": {
+      "games": 4,
+      "distinct_movers": 4,
+      "rating_range": [
+        2607,
+        2674
+      ],
+      "root_top2": 0.0,
+      "root_second_rank_fraction": 0.0,
+      "arms": {
+        "root": {
+          "nll": 3.7166991233825684,
+          "top1": 0.0,
+          "fixes_from_root": 0,
+          "spoils_from_root": 0,
+          "winner_outside_root_pair": 0
+        },
+        "endpoint": {
+          "nll": 3.723057985305786,
+          "top1": 0.0,
+          "fixes_from_root": 0,
+          "spoils_from_root": 0,
+          "winner_outside_root_pair": 0
+        },
+        "uniform_reply": {
+          "nll": 3.7242202758789062,
+          "top1": 0.0,
+          "fixes_from_root": 0,
+          "spoils_from_root": 0,
+          "winner_outside_root_pair": 0
+        },
+        "policy_reply": {
+          "nll": 3.676063060760498,
+          "top1": 0.0,
+          "fixes_from_root": 0,
+          "spoils_from_root": 0,
+          "winner_outside_root_pair": 1
+        }
+      },
+      "paired": {
+        "endpoint_minus_root": {
+          "nll": 0.006358802318572998,
+          "top1": 0.0
+        },
+        "uniform_reply_minus_endpoint": {
+          "nll": 0.0011622309684753418,
+          "top1": 0.0
+        },
+        "policy_reply_minus_endpoint": {
+          "nll": -0.046994805335998535,
+          "top1": 0.0
+        },
+        "policy_reply_minus_uniform_reply": {
+          "nll": -0.04815703630447388,
+          "top1": 0.0
+        }
+      }
+    },
+    "rapid/2600-2799": {
+      "games": 0
+    },
+    "classical/2600-2799": {
+      "games": 0
+    },
+    "2800-3000": {
+      "games": 0
+    },
+    "blitz/2800-3000": {
+      "games": 0
+    },
+    "rapid/2800-3000": {
+      "games": 0
+    },
+    "classical/2800-3000": {
+      "games": 0
+    }
+  },
+  "compute": {
+    "platform": "Windows-11-10.0.26200-SP0",
+    "cpu": "Intel64 Family 6 Model 158 Stepping 9, GenuineIntel",
+    "numpy": "2.5.5",
+    "deployed_params": {
+      "root": 15,
+      "endpoint": 35,
+      "uniform_reply": 35,
+      "policy_reply": 35
+    },
+    "training_fit_flops": {
+      "root": 345593680,
+      "endpoint": 462598720,
+      "uniform_reply": 462598720,
+      "policy_reply": 462598720
+    },
+    "scoring_and_reply_pool_flops": {
+      "training_features": 4435912,
+      "heldout": 5028923,
+      "profile": 827776.0
+    },
+    "flop_scope": "Float32 dot products, correction adds and reply mean/pooling contractions. Fit uses padded forward and gradient contractions and offset adds. Excludes optimizer and normalization, chess feature arithmetic and interval calculations.",
+    "wall_seconds": 36.37290959999882,
+    "cpu_seconds": 35.34375,
+    "colab_cu": 0,
+    "july_scan_and_replay_seconds": 17.667255499998646,
+    "july_feature_generation_and_fit_seconds": 4.43509080000149,
+    "august_scan_replay_scoring_and_bootstrap_seconds": 13.116023799999311,
+    "batch_one_profile": {
+      "inputs": "First 128 held-out positions, in-memory boards",
+      "scope": "From reconstructed board through legal generation and normalization, including generated replies; PGN parsing measured separately",
+      "arms": {
+        "root": {
+          "median_ms": 0.6389499994838843,
+          "p95_ms": 0.8624150010291487,
+          "mean_legal_reply_count": 0.0,
+          "mean_scoring_flops": 937.7421875
+        },
+        "endpoint": {
+          "median_ms": 0.6372499992721714,
+          "p95_ms": 1.0141800000383223,
+          "mean_legal_reply_count": 0.0,
+          "mean_scoring_flops": 1017.7421875
+        },
+        "uniform_reply": {
+          "median_ms": 1.2823999995816848,
+          "p95_ms": 2.2093050009061694,
+          "mean_legal_reply_count": 56.2734375,
+          "mean_scoring_flops": 1299.109375
+        },
+        "policy_reply": {
+          "median_ms": 2.245799999400333,
+          "p95_ms": 4.4511750003948665,
+          "mean_legal_reply_count": 56.2734375,
+          "mean_scoring_flops": 3212.40625
+        }
+      }
+    }
+  },
+  "unavailable": [
+    "Maia-3",
+    "Allie 2.1",
+    "MARVIN",
+    "timing",
+    "professional style"
+  ]
+}
