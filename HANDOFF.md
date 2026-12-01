@@ -1,6 +1,12 @@
 # MIRA Phase 1 Handoff
 
-Updated 2026-12-01. The October 2026 inventory is complete. Resume at **TASK-104**, the owner review of coverage and benchmark settings. The latest result commit is `d27cb70` on `master`. [Phase 1 plan](plan/feature-human-chess-benchmark-1.md) · [Draft protocol](benchmark/protocol.md)
+Updated 2026-12-01. The October 2026 inventory is complete. Resume benchmark work at **TASK-104**, the owner review of coverage and benchmark settings. The local July and August architecture screens and their build decisions are recorded in the [experiment registry](experiments/registry.md). [Phase 1 plan](plan/feature-human-chess-benchmark-1.md) · [Draft protocol](benchmark/protocol.md)
+
+## Architecture handoff for the next implementer
+
+Two GPT-6.2 SOL agents proposed six architectures in the latest ideas-only round. **My first pick is to score how a move changes the familiarity of local piece arrangements.** The crucial control gets the same before-and-after regions, so both designs see the rook vacate its old square and arrive near the king. The comparison asks whether learning the probability of those arrangements helps predict the human move. The high-risk alternative asks which candidate best explains a visible part of the current board. The lower-cost alternative learns to recognize the same local chess pattern on different files. The brief specifies the computation, comparison and failure mode for each. None of the six has a measured gain or a compute allocation. [Ranked architecture brief](plan/design-moonshot-architectures-8.md#second-sol-review-for-the-implementing-model)
+
+Local work on the previously registered reply and clock-support screens was interrupted before review. The working tree contains exploratory scripts and a clock-support output. Treat them as unfinished artifacts. The new architecture pitches are ready for another model to implement.
 
 ## Archive and inventory
 

@@ -135,6 +135,39 @@ Return ideas and reasoning in prose. Leave files, training and spending
 to the owner and implementation team.
 ```
 
+## Second SOL review for the implementing model
+
+Two GPT-6.2 SOL researchers pitched six designs. One approached the problem as explaining human choices; the other looked for structure a tiny model could reuse across the board. The ranking below is a design judgment. None of these six proposals has a measured MIRA gain or an assigned run. All must ultimately predict the human's move from pre-move information and return a normalized distribution over the full legal list, including underpromotions.
+
+| Priority | Proposal | Implementation judgment |
+|---|---|---|
+| **First new design I would implement** | **Learn what a move changes about a familiar position.** The compression proposal scores the change in how surprising local piece arrangements are after each legal move. | A tiny model can reuse one learned description of common arrangements across many positions. Candidate moves get genuinely different evidence, including the square a piece vacates. Exact board updates are available for every legal candidate. |
+| **Biggest conceptual bet** | **Predict which move explains the board.** A move gains weight when it helps explain a detail of the current position. An open c-file might be particularly unsurprising if the label is Rc1. | This changes the learning problem itself. The risk is paying for a model that just rediscovers legality. Give it a serious direct-scoring control before investing in a larger decoder. |
+| **Best bet on parameter efficiency** | **Reuse a chess pattern across locations.** Align the neighborhoods around a move's origin and destination, then apply one shared scorer. A defended knight outpost on another file can supply training signal for the same pattern. | Move-relative indexing alone may do most of the work. Keep absolute context for kings, castling rights and pawn direction. Learn the alignment only if it improves on the same fixed coordinates. |
+| Defer | **Transform intended moves into played moves.** Start with a distribution over legal intentions. Each intention can pass some probability to nearby legal moves through a small learned transition table. | Nearby destinations can reflect a deliberate alternative, a shared plan or an execution error. PGNs cannot distinguish these explanations. Compare with equally sized residual scoring and ordinary probability smoothing. A better move forecast is the only claim this dataset could support. |
+| Fold into the existing move-comparison idea | **Let moves win pairwise contests.** Start with legal probabilities, repeatedly propose an alternative, and use a learned, directional comparison to decide how much probability changes hands. | A candidate can beat another in one comparison and lose to a third. With only the final human move observed, many sets of comparisons explain the same answer. Benchmark against an equally expensive direct scorer if legal-set interactions ever earn a run. |
+| Keep as a cheaper control for pairwise contests | **Pass messages among related legal moves.** Two rooks that can recapture on the same square exchange a score adjustment before the final legal softmax. | This overlaps the existing legal-move interaction and veto proposals. The destination-first result weakens the case for hand-picked families. A residual update still lets the direct scores survive, so it is a distinct control if that question reopens. |
+
+#### First build: score the change in local surprise
+
+**What to hand the model.** Start with a fixed collection of overlapping regions, such as a short segment of a file and a neighborhood around a king. Encode piece color, type and empty squares. Learn a normalized distribution for each region pattern on earlier training positions, sharing weights across related regions. A small autoregressive decoder can predict one square at a time from earlier squares within the region. The negative sum of their log probabilities is the region's description length. If the implementation uses arbitrary learned scores, call them energies and evaluate that simpler variant separately.
+
+**How it predicts a move.** Cache each region's current score. For each legal move, update the affected regions on a hypothetical board, including displaced pieces in castling and en passant, promotions, and changes to a king-centered region's membership. Give a shared move scorer both the current context and the signed changes in region scores. Learn whether a particular change attracts or deters a human from the played moves. Normalize across all legal candidates. A rook leaving a congested back rank and arriving near the enemy king can affect two distinct regions with one move. A surprising move can still receive a high score.
+
+**The comparison that decides it.** Give a direct scorer exactly the same before/after region descriptors and comparable learned capacity. Also try training the region encoder only on human choices, without the description-length objective. Keep the base board model, games and legal list identical. The open question is whether learning how positions are arranged buys better human-move prediction than supplying geometry alone. Include the cost of region pretraining, candidate updates and single-move inference. Count the decoder and any learned tables that ship toward the 5M parameter limit.
+
+#### Highest-risk build: use the move to explain visible evidence
+
+Partition a position into context and a fixed group of squares. Predict a move prior from context, then estimate how likely the observed squares are under each candidate move. Add the log prior and log likelihood, and normalize over legal moves. Mask the squares throughout the context encoder. Use the full board's legal list at final normalization and apply identical legality handling to the control. The squares are visible *before* the decision. The training label is the move the human played.
+
+Give an equal-budget direct classifier the same board information and check whether the likelihood adds evidence **between moves that share the same origin**, where reconstructing the moving piece cannot separate them. Include a move-independent likelihood as a sanity check: its term should cancel when normalizing. The practical risk is spending most of the decoder's work on empty squares or predictable piece placement. Report cost per legal move as well as probability assigned to the played move.
+
+#### Cheapest alternative: share local geometry
+
+For every legal move, gather two patches from the current board around its origin and destination. Map their relations into mover-relative coordinates. Let a small bank of learned channel permutations align them before a shared kernel scores the move. Give the final scorer an absolute-context input so a kingside outpost and a queenside outpost can receive different scores. Compare three versions on identical square reads: fixed alignment, learned alignment, and an equally sized unrestricted mixer. This probes whether *learning how to align* helps beyond just looking at the right squares. Price the gathers and permutations in batch-one latency.
+
+**Selection advice.** Start with the local-surprise design if the implementation handoff calls for one new moonshot. Keep inverse board explanation as the high-risk alternative. The owner-selected cheap reply predictor retains the first planned Colab architecture allocation. All expected gains in this review remain unknown.
+
 ## Project references
 
 [Architecture and existing bets](../ARCHITECTURE.md) · [Primary design](design-human-chess-1.md) · [Lower-rating transfer](feature-lower-rating-transfer-7.md) · [Budget and selection](process-training-selection-5.md)
