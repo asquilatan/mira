@@ -1,67 +1,21 @@
 use std::collections::{BTreeMap, HashMap};
-use std::fs::File;
-use std::io::{BufReader, Read};
 use std::path::Path;
 use std::sync::{mpsc, Arc, Mutex};
 use std::time::Instant;
 
-use flate2::read::GzDecoder;
-use memchr::{memchr, memchr2, memrchr};
 use rustc_hash::{FxHashMap, FxHashSet};
 use serde::Serialize;
-use sha2::{Digest, Sha256};
 use shakmaty::san::SanPlus;
-use shakmaty::{attacks, Chess, Color, Position};
+use shakmaty::Chess;
 
 use crate::pgn::{
     classify_band_idx, classify_event_speed_ci, classify_speed_tc, contains_ascii_word_ci,
-    is_titled_bytes, is_valid_utc_date_bytes, parse_clk_seconds_bytes, parse_elo_bytes,
-    parse_header_bytes, parse_tc_bytes, strip_cr, trim_ascii_ws, unescape_header_val, RawHeaders,
-    ALL_BANDS, STANDARD_START_FEN, TARGET_SPEEDS,
+    decompress_raw_blocks, default_worker_count, extract_game_id_bytes, for_each_game_in_chunk,
+    hash_u128, is_forced_position, is_titled_bytes, is_valid_utc_date_bytes, normalize_san_token,
+    open_reader, parse_elo_bytes, parse_tc_bytes, split_raw_blocks_into_chunks,
+    tokenize_mainline_bytes, trim_ascii_ws, unescape_header_val, Excl, MonthKey, RawHeaders,
+    ALL_BANDS, EXCL_NAMES, STANDARD_START_FEN, TARGET_SPEEDS,
 };
-
-const CHUNK_TARGET_BYTES: usize = 2 * 1024 * 1024;
-const READ_BLOCK_BYTES: usize = 4 * 1024 * 1024;
-
-#[repr(u8)]
-#[derive(Copy, Clone)]
-enum Excl {
-    NonStandardVariant = 0,
-    NonStandardStartpos = 1,
-    Unrated = 2,
-    NonTargetSpeedCorrespondence = 3,
-    UnknownSpeed = 4,
-    SpeedMismatch = 5,
-    NonTargetSpeedUltrabullet = 6,
-    NonTargetSpeedBullet = 7,
-    KnownBot = 8,
-    MissingPlayer = 9,
-    MissingRating = 10,
-    MissingGameId = 11,
-    MissingOrInvalidDate = 12,
-    DuplicateGameId = 13,
-    MalformedOrIllegalMovetext = 14,
-    DuplicateRecord = 15,
-}
-
-const EXCL_NAMES: [&str; 16] = [
-    "non_standard_variant",
-    "non_standard_startpos",
-    "unrated",
-    "non_target_speed_correspondence",
-    "unknown_speed",
-    "speed_mismatch",
-    "non_target_speed_ultrabullet",
-    "non_target_speed_bullet",
-    "known_bot",
-    "missing_player",
-    "missing_rating",
-    "missing_game_id",
-    "missing_or_invalid_date",
-    "duplicate_game_id",
-    "malformed_or_illegal_movetext",
-    "duplicate_record",
-];
 
 #[derive(Serialize)]
 struct CellInventory {
@@ -220,29 +174,6 @@ struct SideStats {
     usable_duration: u32,
 }
 
-#[derive(Copy, Clone)]
-struct MonthKey {
-    bytes: [u8; 16],
-    len: u8,
-}
-
-impl MonthKey {
-    fn from_slice(s: &[u8]) -> Self {
-        let mut bytes = [0u8; 16];
-        let len = s.len().min(16);
-        bytes[..len].copy_from_slice(&s[..len]);
-        Self {
-            bytes,
-            len: len as u8,
-        }
-    }
-
-    #[inline]
-    fn as_bytes(&self) -> &[u8] {
-        &self.bytes[..self.len as usize]
-    }
-}
-
 struct EligibleHdr {
     game_id_hash: u128,
     speed_idx: u8,
@@ -283,14 +214,6 @@ struct ChunkOutput {
     chunk_idx: u64,
     outcomes: Vec<GameOutcome>,
     name_arena: Vec<u8>,
-}
-
-#[inline]
-fn hash_u128(bytes: &[u8]) -> u128 {
-    let digest = Sha256::digest(bytes);
-    let mut arr = [0u8; 16];
-    arr.copy_from_slice(&digest[..16]);
-    u128::from_le_bytes(arr)
 }
 
 #[derive(Default)]
@@ -377,26 +300,7 @@ fn screen_headers_into(
     let white_elo = parse_elo_bytes(h.white_elo).ok_or(Excl::MissingRating)?;
     let black_elo = parse_elo_bytes(h.black_elo).ok_or(Excl::MissingRating)?;
 
-    let g_hdr = trim_ascii_ws(h.game_id);
-    let game_id_bytes: &[u8] = if !g_hdr.is_empty() && g_hdr != b"?" {
-        g_hdr
-    } else {
-        let mut s = trim_ascii_ws(h.site);
-        while let Some(stripped) = s.strip_suffix(b"/") {
-            s = stripped;
-        }
-        if s.is_empty() || s == b"?" {
-            return Err(Excl::MissingGameId);
-        }
-        let tail = match s.iter().rposition(|&b| b == b'/') {
-            Some(pos) => trim_ascii_ws(&s[pos + 1..]),
-            None => s,
-        };
-        if tail.is_empty() || tail == b"?" {
-            return Err(Excl::MissingGameId);
-        }
-        tail
-    };
+    let game_id_bytes = extract_game_id_bytes(h).ok_or(Excl::MissingGameId)?;
 
     let utc_date = trim_ascii_ws(h.utc_date);
     let date_chosen = if !utc_date.is_empty() {
@@ -429,7 +333,6 @@ fn screen_headers_into(
     let (w_name_off, w_name_len) = push_name_to_arena(name_arena, white);
     let (b_name_off, b_name_len) = push_name_to_arena(name_arena, black);
 
-    // Pre-populate fingerprint prefix buffer: White|Black|WhiteElo|BlackElo|TC|Date|Time|Result|
     let res_unesc = unescape_header_val(h.result, &mut scratch.res_buf);
     let raw_result = trim_ascii_ws(&res_unesc);
     scratch.fp_buf.clear();
@@ -467,202 +370,6 @@ fn screen_headers_into(
         b_name_off,
         b_name_len,
     })
-}
-
-fn tokenize_mainline_bytes(movetext: &[u8], tokens: &mut Vec<(u32, u32, Option<f64>)>) -> bool {
-    tokens.clear();
-    let n = movetext.len();
-    let mut i = 0usize;
-
-    while i < n {
-        let ch = movetext[i];
-        if matches!(ch, b' ' | b'\t' | b'\n' | b'\r' | 0x0b | 0x0c) {
-            i += 1;
-            continue;
-        }
-        if ch == b'{' {
-            let Some(rel_end) = memchr(b'}', &movetext[i + 1..]) else {
-                return false;
-            };
-            let end = i + 1 + rel_end;
-            let comment = &movetext[i + 1..end];
-            if let Some(clk) = parse_clk_seconds_bytes(comment) {
-                if let Some(last) = tokens.last_mut() {
-                    if last.2.is_none() {
-                        last.2 = Some(clk);
-                    }
-                }
-            }
-            i = end + 1;
-            continue;
-        }
-        if ch == b'(' {
-            let mut depth = 1usize;
-            i += 1;
-            while i < n && depth > 0 {
-                let c = movetext[i];
-                if c == b'{' {
-                    let Some(rel_end) = memchr(b'}', &movetext[i + 1..]) else {
-                        return false;
-                    };
-                    i = i + 1 + rel_end + 1;
-                    continue;
-                }
-                if c == b'(' {
-                    depth += 1;
-                } else if c == b')' {
-                    depth -= 1;
-                }
-                i += 1;
-            }
-            if depth != 0 {
-                return false;
-            }
-            continue;
-        }
-        if ch == b';' {
-            match memchr(b'\n', &movetext[i + 1..]) {
-                Some(rel) => i = i + 1 + rel + 1,
-                None => i = n,
-            }
-            continue;
-        }
-
-        let start = i;
-        while i < n
-            && !matches!(
-                movetext[i],
-                b' ' | b'\t' | b'\n' | b'\r' | 0x0b | 0x0c | b'{' | b'}' | b'(' | b')'
-            )
-        {
-            i += 1;
-        }
-        let mut tok = &movetext[start..i];
-        let mut tok_start = start;
-        if tok.is_empty() {
-            i += 1;
-            continue;
-        }
-        if matches!(tok, b"1-0" | b"0-1" | b"1/2-1/2" | b"*") {
-            break;
-        }
-        if tok[0] == b'$' {
-            continue;
-        }
-        if tok.ends_with(b".")
-            && tok
-                .iter()
-                .rev()
-                .skip_while(|&&b| b == b'.')
-                .all(|b| b.is_ascii_digit())
-        {
-            continue;
-        }
-        if tok[0].is_ascii_digit() {
-            if let Some(dot) = tok.iter().rposition(|&b| b == b'.') {
-                if tok[..dot].iter().all(|&b| b.is_ascii_digit() || b == b'.') {
-                    tok_start += dot + 1;
-                    tok = &tok[dot + 1..];
-                    if tok.is_empty() {
-                        continue;
-                    }
-                }
-            }
-        }
-        if matches!(tok, b"1-0" | b"0-1" | b"1/2-1/2" | b"*") {
-            break;
-        }
-        // Only skip empty token after stripping '!' and '?'
-        if tok.iter().any(|&b| b != b'!' && b != b'?') {
-            tokens.push((tok_start as u32, i as u32, None));
-        }
-    }
-
-    !tokens.is_empty()
-}
-
-#[inline]
-fn normalize_san_token<'a>(raw: &'a [u8], stack_buf: &'a mut [u8; 32]) -> Option<&'a [u8]> {
-    let needs_clean = raw.iter().any(|&b| b == b'!' || b == b'?') || raw.starts_with(b"0-0");
-    if !needs_clean {
-        return Some(raw);
-    }
-    let mut len = 0usize;
-    let mut i = 0usize;
-    if raw.starts_with(b"0-0-0") {
-        stack_buf[..5].copy_from_slice(b"O-O-O");
-        len = 5;
-        i = 5;
-    } else if raw.starts_with(b"0-0") {
-        stack_buf[..3].copy_from_slice(b"O-O");
-        len = 3;
-        i = 3;
-    }
-    while i < raw.len() {
-        let b = raw[i];
-        if b != b'!' && b != b'?' {
-            if len >= stack_buf.len() {
-                return None;
-            }
-            stack_buf[len] = b;
-            len += 1;
-        }
-        i += 1;
-    }
-    if len == 0 {
-        None
-    } else {
-        Some(&stack_buf[..len])
-    }
-}
-
-#[inline]
-fn is_forced_position(pos: &Chess) -> bool {
-    if pos.checkers().is_empty() {
-        let board = pos.board();
-        let turn = pos.turn();
-        if let Some(king) = board.king_of(turn) {
-            let us = board.by_color(turn);
-            let occ = board.occupied();
-            let king_rays = attacks::queen_attacks(king, occ);
-            let unpinned = us & !king_rays;
-
-            let mut count = 0u32;
-            let unpinned_pawns = board.pawns() & unpinned;
-            if unpinned_pawns.any() {
-                let pushes = match turn {
-                    Color::White => (unpinned_pawns.0 << 8) & !occ.0,
-                    Color::Black => (unpinned_pawns.0 >> 8) & !occ.0,
-                };
-                count += pushes.count_ones();
-                if count >= 2 {
-                    return false;
-                }
-            }
-
-            for sq in board.knights() & unpinned {
-                count += (attacks::knight_attacks(sq) & !us).count() as u32;
-                if count >= 2 {
-                    return false;
-                }
-            }
-
-            for sq in (board.bishops() | board.queens()) & unpinned {
-                count += (attacks::bishop_attacks(sq, occ) & !us).count() as u32;
-                if count >= 2 {
-                    return false;
-                }
-            }
-
-            for sq in (board.rooks() | board.queens()) & unpinned {
-                count += (attacks::rook_attacks(sq, occ) & !us).count() as u32;
-                if count >= 2 {
-                    return false;
-                }
-            }
-        }
-    }
-    pos.legal_moves().len() < 2
 }
 
 fn replay_game_bytes(
@@ -753,19 +460,7 @@ fn process_chunk(
     let mut outcomes: Vec<GameOutcome> = Vec::with_capacity(1024);
     let mut name_arena: Vec<u8> = Vec::with_capacity(32 * 1024);
 
-    let mut headers = RawHeaders::default();
-    let mut has_headers = false;
-    let mut in_movetext = false;
-    let mut brace_depth: usize = 0;
-    let mut movetext_start: usize = 0;
-    let mut movetext_end: usize = 0;
-
-    let mut emit_game = |headers: &mut RawHeaders<'_>,
-                         has_headers: &mut bool,
-                         movetext_slice: &[u8]| {
-        if !*has_headers && movetext_slice.is_empty() {
-            return;
-        }
+    for_each_game_in_chunk(chunk, |headers, movetext_slice, _| {
         match screen_headers_into(headers, default_month, scratch, &mut name_arena) {
             Err(excl) => outcomes.push(GameOutcome::Rejected(excl)),
             Ok(hdr) => match replay_game_bytes(&hdr, movetext_slice, include_forced, scratch) {
@@ -787,224 +482,13 @@ fn process_chunk(
                 }
             },
         }
-        headers.reset();
-        *has_headers = false;
-    };
-
-    let n = chunk.len();
-    let mut pos = 0usize;
-    while pos < n {
-        let line_start = pos;
-        let line_end_nl = match memchr(b'\n', &chunk[pos..]) {
-            Some(rel) => pos + rel,
-            None => n,
-        };
-        pos = if line_end_nl < n { line_end_nl + 1 } else { n };
-        let line = strip_cr(&chunk[line_start..line_end_nl]);
-        let stripped = trim_ascii_ws(line);
-
-        if stripped.is_empty() {
-            if in_movetext && brace_depth == 0 {
-                let mt = &chunk[movetext_start..movetext_end];
-                emit_game(&mut headers, &mut has_headers, mt);
-                in_movetext = false;
-                movetext_start = 0;
-                movetext_end = 0;
-            } else if in_movetext && brace_depth > 0 {
-                movetext_end = line_end_nl;
-            }
-            continue;
-        }
-
-        if brace_depth == 0 && stripped.starts_with(b"[") {
-            if let Some((k, v)) = parse_header_bytes(stripped) {
-                if in_movetext {
-                    let mt = &chunk[movetext_start..movetext_end];
-                    emit_game(&mut headers, &mut has_headers, mt);
-                    in_movetext = false;
-                    movetext_start = 0;
-                    movetext_end = 0;
-                }
-                headers.set(k, v);
-                has_headers = true;
-                continue;
-            }
-        }
-
-        if !in_movetext {
-            in_movetext = true;
-            movetext_start = line_start;
-        }
-        movetext_end = line_end_nl;
-        for &b in line {
-            if b == b'{' {
-                brace_depth += 1;
-            } else if b == b'}' && brace_depth > 0 {
-                brace_depth -= 1;
-            }
-        }
-    }
-
-    if has_headers || in_movetext {
-        let mt = if in_movetext {
-            &chunk[movetext_start..movetext_end]
-        } else {
-            &[]
-        };
-        emit_game(&mut headers, &mut has_headers, mt);
-    }
+    });
 
     ChunkOutput {
         chunk_idx,
         outcomes,
         name_arena,
     }
-}
-
-fn open_reader(path: &Path) -> std::io::Result<Box<dyn Read + Send>> {
-    let f = File::open(path)?;
-    let buf_r = BufReader::with_capacity(4 * 1024 * 1024, f);
-    let ext = path
-        .extension()
-        .and_then(|e| e.to_str())
-        .map(|e| e.to_ascii_lowercase())
-        .unwrap_or_default();
-    if ext == "zst" {
-        let dec = zstd::stream::read::Decoder::with_buffer(buf_r)?;
-        Ok(Box::new(dec))
-    } else if ext == "gz" {
-        let dec = GzDecoder::new(buf_r);
-        Ok(Box::new(dec))
-    } else {
-        Ok(Box::new(buf_r))
-    }
-}
-
-fn decompress_raw_blocks(
-    mut reader: Box<dyn Read + Send>,
-    raw_tx: mpsc::SyncSender<Vec<u8>>,
-) -> (u64, f64) {
-    let mut decompressed_bytes: u64 = 0;
-    let mut read_secs: f64 = 0.0;
-    loop {
-        let mut block = vec![0u8; READ_BLOCK_BYTES];
-        let tr0 = Instant::now();
-        let mut filled = 0usize;
-        while filled < READ_BLOCK_BYTES {
-            let n = reader
-                .read(&mut block[filled..])
-                .expect("I/O error reading PGN");
-            if n == 0 {
-                break;
-            }
-            filled += n;
-        }
-        read_secs += tr0.elapsed().as_secs_f64();
-        if filled == 0 {
-            break;
-        }
-        decompressed_bytes += filled as u64;
-        block.truncate(filled);
-        if raw_tx.send(block).is_err() {
-            break;
-        }
-    }
-    (decompressed_bytes, read_secs)
-}
-
-fn split_raw_blocks_into_chunks(
-    raw_rx: mpsc::Receiver<Vec<u8>>,
-    chunk_tx: mpsc::SyncSender<(u64, Vec<u8>)>,
-) -> f64 {
-    let mut buf: Vec<u8> = Vec::with_capacity(READ_BLOCK_BYTES * 2);
-    let mut scan_pos: usize = 0;
-    let mut last_safe_end: usize = 0;
-    let mut in_movetext = false;
-    let mut brace_depth: usize = 0;
-    let mut has_content = false;
-    let mut chunk_idx: u64 = 0;
-    let mut scan_secs: f64 = 0.0;
-
-    while let Ok(block) = raw_rx.recv() {
-        let ts0 = Instant::now();
-        buf.extend_from_slice(&block);
-
-        let complete_end = match memrchr(b'\n', &buf[scan_pos..]) {
-            Some(rel) => scan_pos + rel + 1,
-            None => scan_pos,
-        };
-
-        let mut line_start = scan_pos;
-        while line_start < complete_end {
-            let nl_pos = line_start + memchr(b'\n', &buf[line_start..complete_end]).unwrap();
-            let line_end = nl_pos + 1;
-            let line = strip_cr(&buf[line_start..nl_pos]);
-            let stripped = trim_ascii_ws(line);
-
-            if stripped.is_empty() {
-                if in_movetext && brace_depth == 0 {
-                    if has_content {
-                        last_safe_end = line_end;
-                        has_content = false;
-                    }
-                    in_movetext = false;
-                } else if in_movetext && brace_depth > 0 {
-                    has_content = true;
-                }
-                line_start = line_end;
-                continue;
-            }
-
-            if brace_depth == 0
-                && stripped.starts_with(b"[")
-                && parse_header_bytes(stripped).is_some()
-            {
-                if in_movetext {
-                    last_safe_end = line_start;
-                    in_movetext = false;
-                }
-                has_content = true;
-                line_start = line_end;
-                continue;
-            }
-
-            in_movetext = true;
-            has_content = true;
-            let mut bpos = 0;
-            while let Some(rel) = memchr2(b'{', b'}', &line[bpos..]) {
-                let hit = bpos + rel;
-                if line[hit] == b'{' {
-                    brace_depth += 1;
-                } else {
-                    brace_depth = brace_depth.saturating_sub(1);
-                }
-                bpos = hit + 1;
-            }
-            line_start = line_end;
-        }
-        scan_pos = complete_end;
-
-        if last_safe_end >= CHUNK_TARGET_BYTES {
-            let chunk = buf[..last_safe_end].to_vec();
-            scan_secs += ts0.elapsed().as_secs_f64();
-            if chunk_tx.send((chunk_idx, chunk)).is_err() {
-                return scan_secs;
-            }
-            chunk_idx += 1;
-            let rem = buf.len() - last_safe_end;
-            buf.copy_within(last_safe_end.., 0);
-            buf.truncate(rem);
-            scan_pos -= last_safe_end;
-            last_safe_end = 0;
-        } else {
-            scan_secs += ts0.elapsed().as_secs_f64();
-        }
-    }
-
-    if !buf.is_empty() {
-        let _ = chunk_tx.send((chunk_idx, buf));
-    }
-    scan_secs
 }
 
 struct MonthTable {
@@ -1078,16 +562,7 @@ pub fn run_inventory_cmd(args: &[String]) {
     let t_start = Instant::now();
     let input_bytes = std::fs::metadata(pgn_path).map(|m| m.len()).unwrap_or(0);
     let stream = open_reader(pgn_path).expect("Failed to open input PGN archive");
-
-    let hw_threads = std::thread::available_parallelism()
-        .map(|p| p.get())
-        .unwrap_or(4);
-    let default_workers = hw_threads.saturating_sub(2).max(2);
-    let n_workers = std::env::var("MIRA_WORKERS")
-        .ok()
-        .and_then(|s| s.parse::<usize>().ok())
-        .filter(|&w| w >= 1)
-        .unwrap_or(default_workers);
+    let n_workers = default_worker_count();
 
     let (raw_tx, raw_rx) = mpsc::sync_channel::<Vec<u8>>(8);
     let (chunk_tx, chunk_rx) = mpsc::sync_channel::<(u64, Vec<u8>)>(n_workers * 2);
@@ -1150,10 +625,7 @@ pub fn run_inventory_cmd(args: &[String]) {
         let mut pending: BTreeMap<u64, ChunkOutput> = BTreeMap::new();
         let mut next_chunk_idx: u64 = 0;
 
-        let apply_side = |acc: &mut CellAcc,
-                          mover_id: u32,
-                          is_titled: bool,
-                          st: SideStats| {
+        let apply_side = |acc: &mut CellAcc, mover_id: u32, is_titled: bool, st: SideStats| {
             acc.total_plies += st.total_plies as u64;
             acc.forced_plies += st.forced_plies as u64;
             acc.decisions += st.decisions as u64;
@@ -1228,8 +700,8 @@ pub fn run_inventory_cmd(args: &[String]) {
                         seen_fps.insert(record_fp);
                         replay_verified += 1;
 
-                        let w_bytes = &arena
-                            [hdr.w_name_off as usize..hdr.w_name_off as usize + hdr.w_name_len as usize];
+                        let w_bytes = &arena[hdr.w_name_off as usize
+                            ..hdr.w_name_off as usize + hdr.w_name_len as usize];
                         let w_id = if let Some(&id) = player_intern.get(w_bytes) {
                             id
                         } else {
@@ -1238,8 +710,8 @@ pub fn run_inventory_cmd(args: &[String]) {
                             id
                         };
 
-                        let b_bytes = &arena
-                            [hdr.b_name_off as usize..hdr.b_name_off as usize + hdr.b_name_len as usize];
+                        let b_bytes = &arena[hdr.b_name_off as usize
+                            ..hdr.b_name_off as usize + hdr.b_name_len as usize];
                         let b_id = if let Some(&id) = player_intern.get(b_bytes) {
                             id
                         } else {
