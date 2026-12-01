@@ -1,0 +1,14 @@
+date,session,device,work,wall_seconds,cpu_seconds,estimated_fit_flops,colab_cu,accounting_scope
+2026-12-01,october-inventory,local CPU,source checksum,1806,,,0,wall time from inventory report
+2026-12-01,october-inventory,local CPU,archive scan and replay,3298.35,8276.55,,0,primarily integer chess processing
+2026-12-01,august-local-screen,local CPU,failed prefix request,0.17,,,0,transport only
+2026-12-01,august-local-screen,local CPU,successful prefix request,3.46,,,0,4 MiB range
+2026-12-01,august-local-screen,local CPU,prefix replay verification,,,,0,12710 games elapsed time unrecorded
+2026-12-01,habit-smoke,local CPU,failed ordering check,2.93,,,0,stopped before GPU work
+2026-12-01,habit-smoke,GTX 1660 SUPER,synthetic smoke including first JIT,78.15,,,0,20 games and 2 steps
+2026-12-01,habit-first-human,GTX 1660 SUPER,pre-audit comparison,51.63,,,0,superseded by split with verified time ordering
+2026-12-01,habit-human,GTX 1660 SUPER,flat plus mixture fitting and validation,26.72,,1861085300,0,fit estimate covers source-level GPU float arithmetic only
+2026-12-01,habit-synthetic,GTX 1660 SUPER,three generating distributions and both heads,6.92,,1339828800,0,same partial arithmetic convention
+2026-12-01,history-first,local CPU,fit both heads then reporting failed,,,1422141120,0,logit and gradient arithmetic only
+2026-12-01,history-second,local CPU,fit both heads then reporting failed,,,1422141120,0,logit and gradient arithmetic only
+2026-12-01,history-definitive,local CPU,fit both heads and evaluate,30.20,29.875,1422141120,0,logit and gradient arithmetic only
