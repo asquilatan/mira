@@ -1,0 +1,1112 @@
+{
+  "status": "local exploratory pilot; August-only, one seed, no test or baseline claims",
+  "registered": {
+    "pgn": "data\\pilot-2026-08.pgn",
+    "pgn_sha256": "e1f9c9cdbe1b3a056862ff43ad594bd7a4d70be0e5bded9a9a46cecaf21847ad",
+    "plies_zero_based": [
+      24,
+      25,
+      48,
+      49
+    ],
+    "split": "chronological 80:20 by timestamp and game ID; whole games",
+    "features": "shared handcrafted legal-move and pre-move context features, including gate for both arms",
+    "gate": "(15 + 3 * increment) / (15 + 3 * increment + prior mover clock); 0.5 if missing",
+    "single": "16 ReLU units",
+    "specialists": "two 8-ReLU-unit heads, fixed gate blends logits",
+    "batch": 128,
+    "epochs": 8,
+    "seed": 913,
+    "game_bootstrap_resamples": 1000,
+    "aggregation": "decision-weighted within strata; unadjusted interval per stratum",
+    "decision_rule": "advance only with positive primary paired top-1 lower bound and nonpositive primary NLL point difference"
+  },
+  "counts": {
+    "games_scanned": 12710,
+    "non_target_speed_bullet": 5790,
+    "no_sampled_decisions": 480,
+    "invalid_or_incomplete": 15,
+    "forced_decisions": 147,
+    "non_target_speed_ultrabullet": 41,
+    "known_bot": 38,
+    "unrated": 39,
+    "non_target_speed_correspondence": 6
+  },
+  "train_games": 5040,
+  "validation_games": 1261,
+  "train_rows": 17340,
+  "validation_rows": 4356,
+  "train_sha256": "6b2f4962b5d121aefb19ea3d23382bf9a4b99da1c28250a088ac5755435e28d1",
+  "validation_sha256": "3f306e61b525f63fa4f2948aaed22c64fa98098df56cb44a3f0b9facefd0f0c9",
+  "first_validation_game_utc_timestamp": 1785542823,
+  "parameters_per_arm": 1056,
+  "cost": {
+    "paid_cu": 0,
+    "completed_attempts": 1,
+    "preprocessing_wall_seconds": 76.71349079999982,
+    "fit_wall_seconds_single_specialists": [
+      1.8823965000001408,
+      2.510033399999884
+    ],
+    "eval_wall_seconds_single_specialists": [
+      0.024588900000708236,
+      0.04719059999933961
+    ],
+    "matrix_forward_flops_per_legal_candidate": 2080,
+    "train_matrix_flops_per_arm": 47053593600,
+    "validation_matrix_flops_per_arm": 492935040,
+    "scope": "Matrix estimates count padded rows; training uses 3x forward proxy. Excludes replay, optimizer, activation, normalization, gate and mask FLOPs. Specialist uses 16 additional gate multiplications per candidate forward.",
+    "total_wall_seconds": 81.81162489999952,
+    "total_process_cpu_seconds": 80.828125
+  },
+  "metrics": {
+    "primary": {
+      "decisions": 555,
+      "games": 177,
+      "movers": 304,
+      "nll": {
+        "single": 2.6961426734924316,
+        "specialists": 2.7273125648498535,
+        "difference_specialists_minus_single": 0.031169947236776352,
+        "paired_game_95_ci": [
+          0.015106109154249679,
+          0.047983815328039345
+        ]
+      },
+      "top1": {
+        "single": 0.2756756842136383,
+        "specialists": 0.27387386560440063,
+        "difference_specialists_minus_single": -0.0018018018454313278,
+        "paired_game_95_ci": [
+          -0.018965762612052607,
+          0.014598540145985401
+        ]
+      }
+    },
+    "secondary": {
+      "decisions": 3801,
+      "games": 1134,
+      "movers": 2200,
+      "nll": {
+        "single": 2.587510108947754,
+        "specialists": 2.6135802268981934,
+        "difference_specialists_minus_single": 0.02606998011469841,
+        "paired_game_95_ci": [
+          0.01988328705834429,
+          0.032648887827045815
+        ]
+      },
+      "top1": {
+        "single": 0.31702184677124023,
+        "specialists": 0.3038673996925354,
+        "difference_specialists_minus_single": -0.013154433108866215,
+        "paired_game_95_ci": [
+          -0.019888413863569144,
+          -0.006616603584352051
+        ]
+      }
+    },
+    "blitz": {
+      "decisions": 3176,
+      "games": 908,
+      "movers": 1805,
+      "nll": {
+        "single": 2.6284127235412598,
+        "specialists": 2.6541941165924072,
+        "difference_specialists_minus_single": 0.025781175121665,
+        "paired_game_95_ci": [
+          0.018602092925035778,
+          0.03246153868258804
+        ]
+      },
+      "top1": {
+        "single": 0.30352646112442017,
+        "specialists": 0.29376575350761414,
+        "difference_specialists_minus_single": -0.009760705754160881,
+        "paired_game_95_ci": [
+          -0.017686009377177753,
+          -0.001901533226747428
+        ]
+      }
+    },
+    "rapid": {
+      "decisions": 1144,
+      "games": 342,
+      "movers": 677,
+      "nll": {
+        "single": 2.5247528553009033,
+        "specialists": 2.553485631942749,
+        "difference_specialists_minus_single": 0.028732573613524437,
+        "paired_game_95_ci": [
+          0.016306059753258096,
+          0.04015407018687691
+        ]
+      },
+      "top1": {
+        "single": 0.3356643319129944,
+        "specialists": 0.3190559446811676,
+        "difference_specialists_minus_single": -0.01660839095711708,
+        "paired_game_95_ci": [
+          -0.028195076810619345,
+          -0.004400830332256235
+        ]
+      }
+    },
+    "classical": {
+      "decisions": 36,
+      "games": 11,
+      "movers": 22,
+      "nll": {
+        "single": 2.648012161254883,
+        "specialists": 2.6935741901397705,
+        "difference_specialists_minus_single": 0.04556216672062874,
+        "paired_game_95_ci": [
+          -0.02583712595514953,
+          0.1337661886103935
+        ]
+      },
+      "top1": {
+        "single": 0.2777777910232544,
+        "specialists": 0.25,
+        "difference_specialists_minus_single": -0.02777777798473835,
+        "paired_game_95_ci": [
+          -0.08823529411764706,
+          0.0
+        ]
+      }
+    },
+    "<1000": {
+      "decisions": 272,
+      "games": 93,
+      "movers": 164,
+      "nll": {
+        "single": 2.3728694915771484,
+        "specialists": 2.3866899013519287,
+        "difference_specialists_minus_single": 0.013820197433233261,
+        "paired_game_95_ci": [
+          -0.012488858017950199,
+          0.03966961874701381
+        ]
+      },
+      "top1": {
+        "single": 0.35661765933036804,
+        "specialists": 0.3382352888584137,
+        "difference_specialists_minus_single": -0.018382353708148003,
+        "paired_game_95_ci": [
+          -0.04611412368573557,
+          0.010416666666666666
+        ]
+      }
+    },
+    "1000-1399": {
+      "decisions": 1056,
+      "games": 352,
+      "movers": 626,
+      "nll": {
+        "single": 2.5422024726867676,
+        "specialists": 2.5683176517486572,
+        "difference_specialists_minus_single": 0.02611490525305271,
+        "paired_game_95_ci": [
+          0.012539903629574576,
+          0.03838291052954571
+        ]
+      },
+      "top1": {
+        "single": 0.3399621248245239,
+        "specialists": 0.3267045319080353,
+        "difference_specialists_minus_single": -0.013257576152682304,
+        "paired_game_95_ci": [
+          -0.02710470880887106,
+          -0.000947404816857239
+        ]
+      }
+    },
+    "1400-1699": {
+      "decisions": 1334,
+      "games": 434,
+      "movers": 759,
+      "nll": {
+        "single": 2.580864429473877,
+        "specialists": 2.6166980266571045,
+        "difference_specialists_minus_single": 0.035833653062582016,
+        "paired_game_95_ci": [
+          0.025368093128109975,
+          0.04617584178539359
+        ]
+      },
+      "top1": {
+        "single": 0.3155921995639801,
+        "specialists": 0.30359819531440735,
+        "difference_specialists_minus_single": -0.01199400331825018,
+        "paired_game_95_ci": [
+          -0.02284619838226251,
+          -0.0022054000171497176
+        ]
+      }
+    },
+    "1700-1999": {
+      "decisions": 1139,
+      "games": 381,
+      "movers": 651,
+      "nll": {
+        "single": 2.688556432723999,
+        "specialists": 2.7060749530792236,
+        "difference_specialists_minus_single": 0.017518406733870506,
+        "paired_game_95_ci": [
+          0.005941723584992494,
+          0.02999431746953779
+        ]
+      },
+      "top1": {
+        "single": 0.2879719138145447,
+        "specialists": 0.27480244636535645,
+        "difference_specialists_minus_single": -0.013169446960091591,
+        "paired_game_95_ci": [
+          -0.02473552908242807,
+          -0.0008849166640607899
+        ]
+      }
+    },
+    "2000-2199": {
+      "decisions": 386,
+      "games": 136,
+      "movers": 210,
+      "nll": {
+        "single": 2.626581907272339,
+        "specialists": 2.653186321258545,
+        "difference_specialists_minus_single": 0.02660423330962658,
+        "paired_game_95_ci": [
+          0.0069623548745938475,
+          0.046342318935196594
+        ]
+      },
+      "top1": {
+        "single": 0.29792746901512146,
+        "specialists": 0.2953367829322815,
+        "difference_specialists_minus_single": -0.0025906735099852085,
+        "paired_game_95_ci": [
+          -0.027643438712550095,
+          0.020100502512562814
+        ]
+      }
+    },
+    "2200-2399": {
+      "decisions": 121,
+      "games": 46,
+      "movers": 68,
+      "nll": {
+        "single": 2.6531822681427,
+        "specialists": 2.69012188911438,
+        "difference_specialists_minus_single": 0.03693940117955208,
+        "paired_game_95_ci": [
+          0.004511696726074713,
+          0.06920604980970045
+        ]
+      },
+      "top1": {
+        "single": 0.27272728085517883,
+        "specialists": 0.26446279883384705,
+        "difference_specialists_minus_single": -0.00826446246355772,
+        "paired_game_95_ci": [
+          -0.03573051948051948,
+          0.018522845275181717
+        ]
+      }
+    },
+    "2400-2599": {
+      "decisions": 38,
+      "games": 13,
+      "movers": 21,
+      "nll": {
+        "single": 3.4487156867980957,
+        "specialists": 3.503347396850586,
+        "difference_specialists_minus_single": 0.05463166534900665,
+        "paired_game_95_ci": [
+          -0.0020723514258861537,
+          0.11541081423915567
+        ]
+      },
+      "top1": {
+        "single": 0.10526315867900848,
+        "specialists": 0.1315789520740509,
+        "difference_specialists_minus_single": 0.02631578966975212,
+        "paired_game_95_ci": [
+          0.0,
+          0.07894736842105263
+        ]
+      }
+    },
+    "2600-2799": {
+      "decisions": 10,
+      "games": 3,
+      "movers": 5,
+      "nll": {
+        "single": 3.041212320327759,
+        "specialists": 3.089653730392456,
+        "difference_specialists_minus_single": 0.0484418086707592,
+        "paired_game_95_ci": [
+          -0.048437654972076416,
+          0.25535035133361816
+        ]
+      },
+      "top1": {
+        "single": 0.10000000149011612,
+        "specialists": 0.10000000149011612,
+        "difference_specialists_minus_single": 0.0,
+        "paired_game_95_ci": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "2800-3000": {
+      "decisions": 0,
+      "games": 0,
+      "movers": 0
+    },
+    "critical_<15s": {
+      "decisions": 21,
+      "games": 19,
+      "movers": 21,
+      "nll": {
+        "single": 2.8693599700927734,
+        "specialists": 2.9069530963897705,
+        "difference_specialists_minus_single": 0.03759337216615677,
+        "paired_game_95_ci": [
+          -0.22674067575124685,
+          0.32301570269101787
+        ]
+      },
+      "top1": {
+        "single": 0.3333333432674408,
+        "specialists": 0.3333333432674408,
+        "difference_specialists_minus_single": 0.0,
+        "paired_game_95_ci": [
+          -0.14285714285714285,
+          0.14285714285714285
+        ]
+      }
+    },
+    "low_15-59s": {
+      "decisions": 184,
+      "games": 155,
+      "movers": 182,
+      "nll": {
+        "single": 2.53342604637146,
+        "specialists": 2.5563793182373047,
+        "difference_specialists_minus_single": 0.022953247651457787,
+        "paired_game_95_ci": [
+          -0.013619734229034957,
+          0.05485978784297561
+        ]
+      },
+      "top1": {
+        "single": 0.33152174949645996,
+        "specialists": 0.30434781312942505,
+        "difference_specialists_minus_single": -0.027173912152647972,
+        "paired_game_95_ci": [
+          -0.06417974814559256,
+          0.00565052003081664
+        ]
+      }
+    },
+    "mid_60-299s": {
+      "decisions": 3035,
+      "games": 974,
+      "movers": 1869,
+      "nll": {
+        "single": 2.626267671585083,
+        "specialists": 2.651153087615967,
+        "difference_specialists_minus_single": 0.02488538809120655,
+        "paired_game_95_ci": [
+          0.018168968091064844,
+          0.03132985273499003
+        ]
+      },
+      "top1": {
+        "single": 0.3024711608886719,
+        "specialists": 0.2935749590396881,
+        "difference_specialists_minus_single": -0.00889621116220951,
+        "paired_game_95_ci": [
+          -0.016061434251887528,
+          -0.0016760808179550294
+        ]
+      }
+    },
+    "high_>=300s": {
+      "decisions": 1116,
+      "games": 372,
+      "movers": 716,
+      "nll": {
+        "single": 2.5397450923919678,
+        "specialists": 2.5718700885772705,
+        "difference_specialists_minus_single": 0.032124824821949005,
+        "paired_game_95_ci": [
+          0.02022446903322274,
+          0.044638059031902086
+        ]
+      },
+      "top1": {
+        "single": 0.3333333432674408,
+        "specialists": 0.31630823016166687,
+        "difference_specialists_minus_single": -0.017025088891386986,
+        "paired_game_95_ci": [
+          -0.030143182419409695,
+          -0.0053423576252290385
+        ]
+      }
+    },
+    "missing": {
+      "decisions": 0,
+      "games": 0,
+      "movers": 0
+    },
+    "blitz/<1000": {
+      "decisions": 150,
+      "games": 50,
+      "movers": 87,
+      "nll": {
+        "single": 2.193108320236206,
+        "specialists": 2.2087903022766113,
+        "difference_specialists_minus_single": 0.015681684017181396,
+        "paired_game_95_ci": [
+          -0.01872909975182099,
+          0.048641733500030704
+        ]
+      },
+      "top1": {
+        "single": 0.4000000059604645,
+        "specialists": 0.41333332657814026,
+        "difference_specialists_minus_single": 0.013333333656191826,
+        "paired_game_95_ci": [
+          -0.02097902097902098,
+          0.05
+        ]
+      }
+    },
+    "blitz/1000-1399": {
+      "decisions": 695,
+      "games": 227,
+      "movers": 408,
+      "nll": {
+        "single": 2.562229871749878,
+        "specialists": 2.5922188758850098,
+        "difference_specialists_minus_single": 0.029989229515194893,
+        "paired_game_95_ci": [
+          0.013906499246950142,
+          0.04573425341359352
+        ]
+      },
+      "top1": {
+        "single": 0.3381294906139374,
+        "specialists": 0.3223021626472473,
+        "difference_specialists_minus_single": -0.01582733727991581,
+        "paired_game_95_ci": [
+          -0.033712626166444486,
+          0.0014330800215937873
+        ]
+      }
+    },
+    "blitz/1400-1699": {
+      "decisions": 904,
+      "games": 296,
+      "movers": 515,
+      "nll": {
+        "single": 2.633488655090332,
+        "specialists": 2.659667730331421,
+        "difference_specialists_minus_single": 0.026179183274507523,
+        "paired_game_95_ci": [
+          0.013517657518256116,
+          0.03889938995604212
+        ]
+      },
+      "top1": {
+        "single": 0.29756638407707214,
+        "specialists": 0.28761062026023865,
+        "difference_specialists_minus_single": -0.0099557526409626,
+        "paired_game_95_ci": [
+          -0.022926390579139526,
+          0.0033197945532016317
+        ]
+      }
+    },
+    "blitz/1700-1999": {
+      "decisions": 931,
+      "games": 304,
+      "movers": 523,
+      "nll": {
+        "single": 2.6902241706848145,
+        "specialists": 2.7097198963165283,
+        "difference_specialists_minus_single": 0.019495906308293343,
+        "paired_game_95_ci": [
+          0.006077724918000097,
+          0.03162350883984845
+        ]
+      },
+      "top1": {
+        "single": 0.2867884039878845,
+        "specialists": 0.271750807762146,
+        "difference_specialists_minus_single": -0.015037594363093376,
+        "paired_game_95_ci": [
+          -0.028831863587961148,
+          -0.0010637451772297557
+        ]
+      }
+    },
+    "blitz/2000-2199": {
+      "decisions": 335,
+      "games": 118,
+      "movers": 183,
+      "nll": {
+        "single": 2.6526920795440674,
+        "specialists": 2.681884288787842,
+        "difference_specialists_minus_single": 0.02919204719364643,
+        "paired_game_95_ci": [
+          0.00759699570046559,
+          0.05018662274065391
+        ]
+      },
+      "top1": {
+        "single": 0.29552239179611206,
+        "specialists": 0.2985074520111084,
+        "difference_specialists_minus_single": 0.0029850746504962444,
+        "paired_game_95_ci": [
+          -0.018813241538034205,
+          0.026958430699576447
+        ]
+      }
+    },
+    "blitz/2200-2399": {
+      "decisions": 113,
+      "games": 42,
+      "movers": 63,
+      "nll": {
+        "single": 2.6790754795074463,
+        "specialists": 2.7191624641418457,
+        "difference_specialists_minus_single": 0.04008688032627106,
+        "paired_game_95_ci": [
+          0.005031483630604785,
+          0.07488235685072511
+        ]
+      },
+      "top1": {
+        "single": 0.2566371560096741,
+        "specialists": 0.24778760969638824,
+        "difference_specialists_minus_single": -0.008849557489156723,
+        "paired_game_95_ci": [
+          -0.04099207424468229,
+          0.01887241689128481
+        ]
+      }
+    },
+    "blitz/2400-2599": {
+      "decisions": 38,
+      "games": 13,
+      "movers": 21,
+      "nll": {
+        "single": 3.4487156867980957,
+        "specialists": 3.503347396850586,
+        "difference_specialists_minus_single": 0.05463166534900665,
+        "paired_game_95_ci": [
+          -0.0020723514258861537,
+          0.11541081423915567
+        ]
+      },
+      "top1": {
+        "single": 0.10526315867900848,
+        "specialists": 0.1315789520740509,
+        "difference_specialists_minus_single": 0.02631578966975212,
+        "paired_game_95_ci": [
+          0.0,
+          0.07894736842105263
+        ]
+      }
+    },
+    "blitz/2600-2799": {
+      "decisions": 10,
+      "games": 3,
+      "movers": 5,
+      "nll": {
+        "single": 3.041212320327759,
+        "specialists": 3.089653730392456,
+        "difference_specialists_minus_single": 0.0484418086707592,
+        "paired_game_95_ci": [
+          -0.048437654972076416,
+          0.25535035133361816
+        ]
+      },
+      "top1": {
+        "single": 0.10000000149011612,
+        "specialists": 0.10000000149011612,
+        "difference_specialists_minus_single": 0.0,
+        "paired_game_95_ci": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "blitz/2800-3000": {
+      "decisions": 0,
+      "games": 0,
+      "movers": 0
+    },
+    "rapid/<1000": {
+      "decisions": 121,
+      "games": 42,
+      "movers": 76,
+      "nll": {
+        "single": 2.5860278606414795,
+        "specialists": 2.597334861755371,
+        "difference_specialists_minus_single": 0.011307044886052608,
+        "paired_game_95_ci": [
+          -0.026454066975417016,
+          0.05207852198590379
+        ]
+      },
+      "top1": {
+        "single": 0.3057851195335388,
+        "specialists": 0.24793387949466705,
+        "difference_specialists_minus_single": -0.057851240038871765,
+        "paired_game_95_ci": [
+          -0.10281985175636481,
+          -0.023251341681574243
+        ]
+      }
+    },
+    "rapid/1000-1399": {
+      "decisions": 348,
+      "games": 120,
+      "movers": 210,
+      "nll": {
+        "single": 2.4923431873321533,
+        "specialists": 2.5123627185821533,
+        "difference_specialists_minus_single": 0.020019473508000374,
+        "paired_game_95_ci": [
+          -0.000811111285690294,
+          0.04269026100010689
+        ]
+      },
+      "top1": {
+        "single": 0.35057470202445984,
+        "specialists": 0.3419540226459503,
+        "difference_specialists_minus_single": -0.008620689623057842,
+        "paired_game_95_ci": [
+          -0.02958799360876512,
+          0.012412141243410568
+        ]
+      }
+    },
+    "rapid/1400-1699": {
+      "decisions": 414,
+      "games": 133,
+      "movers": 235,
+      "nll": {
+        "single": 2.470046281814575,
+        "specialists": 2.52366042137146,
+        "difference_specialists_minus_single": 0.05361426621675491,
+        "paired_game_95_ci": [
+          0.03556089498316636,
+          0.07091314386551031
+        ]
+      },
+      "top1": {
+        "single": 0.3526569902896881,
+        "specialists": 0.33816424012184143,
+        "difference_specialists_minus_single": -0.014492753893136978,
+        "paired_game_95_ci": [
+          -0.03448917600752973,
+          0.007264806207030628
+        ]
+      }
+    },
+    "rapid/1700-1999": {
+      "decisions": 202,
+      "games": 75,
+      "movers": 124,
+      "nll": {
+        "single": 2.6829960346221924,
+        "specialists": 2.6924471855163574,
+        "difference_specialists_minus_single": 0.009450893849134445,
+        "paired_game_95_ci": [
+          -0.023818595358421218,
+          0.041732159735694205
+        ]
+      },
+      "top1": {
+        "single": 0.29207921028137207,
+        "specialists": 0.2871287167072296,
+        "difference_specialists_minus_single": -0.004950494971126318,
+        "paired_game_95_ci": [
+          -0.03077720207253886,
+          0.0200050505050505
+        ]
+      }
+    },
+    "rapid/2000-2199": {
+      "decisions": 51,
+      "games": 18,
+      "movers": 27,
+      "nll": {
+        "single": 2.4550745487213135,
+        "specialists": 2.4646804332733154,
+        "difference_specialists_minus_single": 0.009605835191905499,
+        "paired_game_95_ci": [
+          -0.038641755167205145,
+          0.05200604510530099
+        ]
+      },
+      "top1": {
+        "single": 0.3137255012989044,
+        "specialists": 0.27450981736183167,
+        "difference_specialists_minus_single": -0.03921568766236305,
+        "paired_game_95_ci": [
+          -0.14041353383458646,
+          0.04002040816326529
+        ]
+      }
+    },
+    "rapid/2200-2399": {
+      "decisions": 8,
+      "games": 4,
+      "movers": 5,
+      "nll": {
+        "single": 2.287444829940796,
+        "specialists": 2.279926300048828,
+        "difference_specialists_minus_single": -0.0075188130140304565,
+        "paired_game_95_ci": [
+          -0.06529451906681061,
+          0.04027751088142395
+        ]
+      },
+      "top1": {
+        "single": 0.5,
+        "specialists": 0.5,
+        "difference_specialists_minus_single": 0.0,
+        "paired_game_95_ci": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "rapid/2400-2599": {
+      "decisions": 0,
+      "games": 0,
+      "movers": 0
+    },
+    "rapid/2600-2799": {
+      "decisions": 0,
+      "games": 0,
+      "movers": 0
+    },
+    "rapid/2800-3000": {
+      "decisions": 0,
+      "games": 0,
+      "movers": 0
+    },
+    "classical/<1000": {
+      "decisions": 1,
+      "games": 1,
+      "movers": 1,
+      "nll": {
+        "single": 3.54490327835083,
+        "specialists": 3.583592414855957,
+        "difference_specialists_minus_single": 0.03868913650512695,
+        "paired_game_95_ci": null
+      },
+      "top1": {
+        "single": 0.0,
+        "specialists": 0.0,
+        "difference_specialists_minus_single": 0.0,
+        "paired_game_95_ci": null
+      }
+    },
+    "classical/1000-1399": {
+      "decisions": 13,
+      "games": 5,
+      "movers": 8,
+      "nll": {
+        "single": 2.806234121322632,
+        "specialists": 2.788391590118408,
+        "difference_specialists_minus_single": -0.01784246787428856,
+        "paired_game_95_ci": [
+          -0.07673290868600209,
+          0.0341025676046099
+        ]
+      },
+      "top1": {
+        "single": 0.1538461595773697,
+        "specialists": 0.1538461595773697,
+        "difference_specialists_minus_single": 0.0,
+        "paired_game_95_ci": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "classical/1400-1699": {
+      "decisions": 16,
+      "games": 5,
+      "movers": 9,
+      "nll": {
+        "single": 2.4750375747680664,
+        "specialists": 2.5962753295898438,
+        "difference_specialists_minus_single": 0.12123777717351913,
+        "paired_game_95_ci": [
+          -0.00923140559877668,
+          0.24707355433040196
+        ]
+      },
+      "top1": {
+        "single": 0.375,
+        "specialists": 0.3125,
+        "difference_specialists_minus_single": -0.0625,
+        "paired_game_95_ci": [
+          -0.16666666666666666,
+          0.0
+        ]
+      }
+    },
+    "classical/1700-1999": {
+      "decisions": 6,
+      "games": 2,
+      "movers": 4,
+      "nll": {
+        "single": 2.6169826984405518,
+        "specialists": 2.5992655754089355,
+        "difference_specialists_minus_single": -0.01771724224090576,
+        "paired_game_95_ci": [
+          -0.030215203762054443,
+          0.0072786808013916016
+        ]
+      },
+      "top1": {
+        "single": 0.3333333432674408,
+        "specialists": 0.3333333432674408,
+        "difference_specialists_minus_single": 0.0,
+        "paired_game_95_ci": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "classical/2000-2199": {
+      "decisions": 0,
+      "games": 0,
+      "movers": 0
+    },
+    "classical/2200-2399": {
+      "decisions": 0,
+      "games": 0,
+      "movers": 0
+    },
+    "classical/2400-2599": {
+      "decisions": 0,
+      "games": 0,
+      "movers": 0
+    },
+    "classical/2600-2799": {
+      "decisions": 0,
+      "games": 0,
+      "movers": 0
+    },
+    "classical/2800-3000": {
+      "decisions": 0,
+      "games": 0,
+      "movers": 0
+    },
+    "primary/critical_<15s": {
+      "decisions": 4,
+      "games": 3,
+      "movers": 4,
+      "nll": {
+        "single": 2.4051876068115234,
+        "specialists": 2.4559645652770996,
+        "difference_specialists_minus_single": 0.05077695846557617,
+        "paired_game_95_ci": [
+          -0.20007586479187012,
+          0.7880780696868896
+        ]
+      },
+      "top1": {
+        "single": 0.25,
+        "specialists": 0.25,
+        "difference_specialists_minus_single": 0.0,
+        "paired_game_95_ci": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "primary/low_15-59s": {
+      "decisions": 32,
+      "games": 27,
+      "movers": 31,
+      "nll": {
+        "single": 2.506598472595215,
+        "specialists": 2.547794818878174,
+        "difference_specialists_minus_single": 0.041196294128894806,
+        "paired_game_95_ci": [
+          -0.020718442225047658,
+          0.11490567624328597
+        ]
+      },
+      "top1": {
+        "single": 0.3125,
+        "specialists": 0.28125,
+        "difference_specialists_minus_single": -0.03125,
+        "paired_game_95_ci": [
+          -0.10344827586206896,
+          0.0
+        ]
+      }
+    },
+    "primary/mid_60-299s": {
+      "decisions": 469,
+      "games": 164,
+      "movers": 279,
+      "nll": {
+        "single": 2.7299625873565674,
+        "specialists": 2.7643589973449707,
+        "difference_specialists_minus_single": 0.03439640998840332,
+        "paired_game_95_ci": [
+          0.017954154733605898,
+          0.050577676308553164
+        ]
+      },
+      "top1": {
+        "single": 0.26865673065185547,
+        "specialists": 0.2729211151599884,
+        "difference_specialists_minus_single": 0.004264392424374819,
+        "paired_game_95_ci": [
+          -0.013333333333333334,
+          0.021233685983186885
+        ]
+      }
+    },
+    "primary/high_>=300s": {
+      "decisions": 50,
+      "games": 19,
+      "movers": 32,
+      "nll": {
+        "single": 2.5234949588775635,
+        "specialists": 2.5164148807525635,
+        "difference_specialists_minus_single": -0.007079669274389744,
+        "paired_game_95_ci": [
+          -0.06264109822788726,
+          0.04437936835967441
+        ]
+      },
+      "top1": {
+        "single": 0.3199999928474426,
+        "specialists": 0.2800000011920929,
+        "difference_specialists_minus_single": -0.03999999910593033,
+        "paired_game_95_ci": [
+          -0.14583333333333334,
+          0.04081632653061224
+        ]
+      }
+    },
+    "primary/missing": {
+      "decisions": 0,
+      "games": 0,
+      "movers": 0
+    },
+    "secondary/critical_<15s": {
+      "decisions": 17,
+      "games": 16,
+      "movers": 17,
+      "nll": {
+        "single": 2.97857666015625,
+        "specialists": 3.0130679607391357,
+        "difference_specialists_minus_single": 0.03449135646224022,
+        "paired_game_95_ci": [
+          -0.29203558095511706,
+          0.32438911646604535
+        ]
+      },
+      "top1": {
+        "single": 0.3529411852359772,
+        "specialists": 0.3529411852359772,
+        "difference_specialists_minus_single": 0.0,
+        "paired_game_95_ci": [
+          -0.17647058823529413,
+          0.17647058823529413
+        ]
+      }
+    },
+    "secondary/low_15-59s": {
+      "decisions": 152,
+      "games": 129,
+      "movers": 151,
+      "nll": {
+        "single": 2.539074182510376,
+        "specialists": 2.5581865310668945,
+        "difference_specialists_minus_single": 0.019112607464194298,
+        "paired_game_95_ci": [
+          -0.0222383776071029,
+          0.057165306442631014
+        ]
+      },
+      "top1": {
+        "single": 0.33552631735801697,
+        "specialists": 0.30921053886413574,
+        "difference_specialists_minus_single": -0.02631578966975212,
+        "paired_game_95_ci": [
+          -0.07190724974200206,
+          0.013700991969768537
+        ]
+      }
+    },
+    "secondary/mid_60-299s": {
+      "decisions": 2566,
+      "games": 853,
+      "movers": 1590,
+      "nll": {
+        "single": 2.6073148250579834,
+        "specialists": 2.630462169647217,
+        "difference_specialists_minus_single": 0.023147014901041985,
+        "paired_game_95_ci": [
+          0.015596327160179226,
+          0.030846450044453463
+        ]
+      },
+      "top1": {
+        "single": 0.3086515963077545,
+        "specialists": 0.2973499596118927,
+        "difference_specialists_minus_single": -0.011301636695861816,
+        "paired_game_95_ci": [
+          -0.019684528526525972,
+          -0.0034880018489763316
+        ]
+      }
+    },
+    "secondary/high_>=300s": {
+      "decisions": 1066,
+      "games": 359,
+      "movers": 684,
+      "nll": {
+        "single": 2.5405073165893555,
+        "specialists": 2.5744712352752686,
+        "difference_specialists_minus_single": 0.033963676542043686,
+        "paired_game_95_ci": [
+          0.020382642066124914,
+          0.04750285567232297
+        ]
+      },
+      "top1": {
+        "single": 0.3339587152004242,
+        "specialists": 0.31801125407218933,
+        "difference_specialists_minus_single": -0.01594746671617031,
+        "paired_game_95_ci": [
+          -0.027832039279190392,
+          -0.0037024353120243543
+        ]
+      }
+    },
+    "secondary/missing": {
+      "decisions": 0,
+      "games": 0,
+      "movers": 0
+    }
+  }
+}
