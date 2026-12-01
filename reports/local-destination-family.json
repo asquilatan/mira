@@ -1,0 +1,1052 @@
+{
+  "registration": {
+    "question": "Does normalizing first over distinct legal destinations improve held-out move prediction?",
+    "flat": "softmax of destination linear score plus move linear score across all legal moves",
+    "hierarchy": "softmax of destination linear score times softmax of move linear score within destination",
+    "data": "August 1 2026 prefix, whole games, union of 22 lowest SHA256 game IDs per speed/mover band",
+    "eligibility": "matching rated event and computed speed, standard start, no BOT title, mover in registered bands, ply >= 8, more than one legal move",
+    "split": "earliest 80% of eligible selected games by UTC start; UTC ties assigned to later block",
+    "fit": "80 full-batch Adam steps at 0.12, zero initialization, 0.001 L2 on the sum of weight squares",
+    "metric": "held-out paired mean NLL as primary and lexicographic top-1 as secondary, game bootstrap 1000 draws, seed 1660",
+    "sparse_slices": "Display all rating and speed cells; omit bootstrap interval for slices with fewer than eight games",
+    "decision": "require aggregate 95% interval upper endpoint below zero to pass on NLL, inspect top-1 and slices before allocating more work",
+    "controls": "at zero logits a 2/1 destination partition produces 1/4,1/4,1/2 versus flat 1/3. Correct destination logits with child logsumexp to recover the flat probabilities numerically",
+    "destination_features": [
+      "centrality",
+      "mover-relative destination rank",
+      "log legal family size",
+      "any capture",
+      "any check",
+      "any promotion",
+      "centrality times capped ply fraction"
+    ],
+    "move_features": [
+      "capture",
+      "capture on previous landing square",
+      "gives check",
+      "moving piece type ID",
+      "Chebyshev distance",
+      "home-rank bishop or knight move",
+      "castling",
+      "promotion piece type ID"
+    ]
+  },
+  "source_sha256": "e1f9c9cdbe1b3a056862ff43ad594bd7a4d70be0e5bded9a9a46cecaf21847ad",
+  "game_ids_by_split": {
+    "train": [
+      "NTaqjt3u",
+      "aopyECHq",
+      "l0pO4roA",
+      "4P5JW0ek",
+      "dAxZF9xr",
+      "ioeAOS2j",
+      "7mFLSw4a",
+      "gsNGCrxF",
+      "Y7NIDn2p",
+      "Z94COHpB",
+      "tER1ezbu",
+      "bN3H3iXY",
+      "f0nGeRNO",
+      "peLXIIzN",
+      "q7Lv195e",
+      "Ia1T8tPf",
+      "t7OqtilT",
+      "Nu63gUpS",
+      "HAVhYGvN",
+      "zUuhnidn",
+      "u3PCqJQu",
+      "8qactMJi",
+      "AImhZ66F",
+      "wpwOm2mz",
+      "fOniAirG",
+      "QF8juXjZ",
+      "MfeJcBIZ",
+      "yL9Vcb9a",
+      "97ooZd7t",
+      "IRn2txl9",
+      "Oz8xMNtL",
+      "arHqwqvv",
+      "mMoLSCK8",
+      "LuzfxWXV",
+      "JiTvYWjJ",
+      "odK8lpjb",
+      "VCbs45Js",
+      "1QOUC4ar",
+      "ASceJ5PS",
+      "atSWBR1g",
+      "c1gXByZq",
+      "Y1wwBWO6",
+      "MgTEiTLt",
+      "OrUlDQz0",
+      "2EfpDaBB",
+      "pbFAo8Ct",
+      "BZ5zQqXO",
+      "73EThno5",
+      "OpNNJtSz",
+      "Si46JbEe",
+      "CCi6FJAq",
+      "DNBI0T3i",
+      "kgb19hAF",
+      "6OBNCoPr",
+      "DRBvFyBW",
+      "IXU4l1gE",
+      "T2zhLCsV",
+      "c1bhKn2x",
+      "tWP7KASj",
+      "xPI9cULw",
+      "xpGsn3h6",
+      "HSNuAZdY",
+      "K3CrvoN7",
+      "aM04FXKV",
+      "fBuLkBJ6",
+      "uZpyTEa3",
+      "6IMrYvul",
+      "Dyoh2N2a",
+      "g31P7RmU",
+      "5gATV8GS",
+      "tL8Kgs8F",
+      "MkTKagqM",
+      "WkIWUvPe",
+      "RZ8UiEMp",
+      "V7Glk04h",
+      "kKroRK35",
+      "Az9eZJGz",
+      "LXxhwbR4",
+      "RGfunhTN",
+      "oq38HvuR",
+      "gCxftyol",
+      "5Q0hAmC4",
+      "Kfw1z3p0",
+      "s1tOLbXs",
+      "w2ykOD6v",
+      "AXunExeP",
+      "BsmHjOYt",
+      "7ZwbeODM",
+      "Z9l018ep",
+      "iuKpNIgb",
+      "5XEjpgUm",
+      "9CfIPd4t",
+      "PcdiY964",
+      "tS0qjT57",
+      "HPX5IYrW",
+      "vOTM9KHK",
+      "lma7fzto",
+      "4U08yeme",
+      "9XWlbyRf",
+      "eLNUrsTe",
+      "Fcmd8OSg",
+      "6QFtL7XI",
+      "MMa3l0aX",
+      "W3xOv9IU",
+      "nqikINeM",
+      "O4tWkMFa",
+      "fEOfKDYd",
+      "H7DvHH0v",
+      "T8XCjXRx",
+      "H7Apb7QL",
+      "Hu6Z9AbG",
+      "OCjLa4Ug",
+      "8y2Ywjo6",
+      "LGNRSRSU",
+      "hVFonatF",
+      "AkjRWNCM",
+      "KbCGRCEk",
+      "UbiVOUvT",
+      "f6rQ8I78",
+      "olJCtyWx",
+      "jfB3qbx7",
+      "aKNVEuPe",
+      "pulkad02",
+      "zKusbOjB",
+      "K2sDazVH",
+      "8RnxAD3s",
+      "zjjzCUgy",
+      "2n1y95he",
+      "6fo7k4mc",
+      "kkzSPYE6",
+      "ugtYwpxL",
+      "jXcb68Yw",
+      "aNo1Dnqd",
+      "3h6xMPKX",
+      "3K6vSNV6",
+      "9VujH6o5",
+      "wN98DLJ4",
+      "6t6DsV9u",
+      "ZTqEZQST",
+      "ajkpfPiY",
+      "3OUjRnK3",
+      "Re018K7x",
+      "5bx0qFpK",
+      "T4VBoJHI",
+      "VWapOgoB",
+      "qMBkerY9",
+      "Hfo7kQgN",
+      "u4XcQbzL",
+      "x0lyA3wQ",
+      "JsNNqET4",
+      "8VE9A0J3",
+      "n5O3vcgb",
+      "obJByjn2",
+      "GEPw23Fg",
+      "Ro9dGYFV",
+      "TX8LeXlW",
+      "ZNiyUQmm",
+      "0sxMNYxs",
+      "PMeaHBFp",
+      "vbn8xR22",
+      "rGOXMlIw",
+      "TPuL45a1",
+      "5iPU1AJ5",
+      "PaxtDfMX",
+      "9hSbM5Or",
+      "sqNXFNiN",
+      "1iV3jsDW",
+      "EaMuAupS",
+      "LJgRki2T",
+      "RTeyG2xg",
+      "l5i0nRit",
+      "RPcjWD6d",
+      "aFMFYhGV",
+      "8qFpKPHb",
+      "AFN2rfAq",
+      "le28UOfE",
+      "RPAyY1MT",
+      "YmsnpKNc",
+      "lyt7kgJi",
+      "hZt98eMg",
+      "50tM3Kb8",
+      "FAJck6Ip",
+      "sx78ozhp",
+      "4aTw9iMm",
+      "eKlgI5HB",
+      "Ji4mvqSb",
+      "p1DLy3h4",
+      "rgs0WQMk",
+      "4Y0LH0eG",
+      "4BGmZfTZ",
+      "PuxlxrwP",
+      "lFhvYyEz",
+      "NWtG1WuY",
+      "PmP1YFvb",
+      "LKeoYCMV",
+      "WUSBtjWj",
+      "1fU1V6ZC",
+      "MrsQYzav",
+      "rYfv8BDN",
+      "EwIIvI8I",
+      "beqmONxa",
+      "KeQd6p3J",
+      "OvhTjXq7",
+      "BpSyJ9NZ",
+      "Fj9LBqVu",
+      "PV8AwhBS",
+      "XPriNDTg",
+      "2HdUpVtE",
+      "8npvO6Q2",
+      "msXPtjL1",
+      "iDSKsYIh",
+      "Il9ElV4l",
+      "gsWKM3g7",
+      "9Nt4J5Kx",
+      "9AY2psPs",
+      "ZMOetHBC",
+      "VLXjtpo0",
+      "ffUleWbM",
+      "7oQYoT2o",
+      "BlFDOpSf",
+      "AV76oqfY",
+      "ghCLzkA8",
+      "hIi9FNPk",
+      "oU81UwTP",
+      "1VB0nR4S",
+      "96XvhQrf",
+      "HskNsIFd",
+      "2zQ8NSCa",
+      "Jyiopzfp",
+      "lHUPg8gY",
+      "x0AaQsD3",
+      "Mm3y3tOx",
+      "z8Zz0KIQ",
+      "Bo4kjlPW",
+      "PefFv241",
+      "Uib8q3sG",
+      "6qUgPio0",
+      "nyheNVNP",
+      "1jBKcF4m",
+      "a7SnVtAk",
+      "mZPrBM9N",
+      "tSunXQV8",
+      "v2ztuVua",
+      "CXbAXGVh",
+      "wFZme7EO",
+      "6p73vlWh",
+      "VTt2ERbK",
+      "RJZWqDNQ",
+      "bHdmbhbU",
+      "GzhQRV1D",
+      "x3cvbbwP",
+      "YIbbiJXv",
+      "B2f4OPiy",
+      "LZ5a8skj",
+      "I6Qp2nAC",
+      "x7SAEh0K",
+      "0OSH97VT",
+      "ebzlO9gL",
+      "Q2ZAw2xu",
+      "8CzAjIBw",
+      "kHyqa7ib",
+      "sXEqAG7K"
+    ],
+    "heldout": [
+      "LNyLxJsy",
+      "ldmSzT4M",
+      "o0yVN1x4",
+      "w9v9pcEn",
+      "hd0JobZH",
+      "hFgCloIy",
+      "ohuxDUBe",
+      "s0KACY5k",
+      "lVS6hScY",
+      "3RGiiTIX",
+      "8pNHnXKf",
+      "AIr9rj4x",
+      "nhfMKhS6",
+      "IKvoVl1o",
+      "539MDAsp",
+      "wo0do877",
+      "q2kyjbYA",
+      "6rJeBlfZ",
+      "ZAwDMB62",
+      "zSR1QMaK",
+      "ZX2f7bsB",
+      "kBY2ILRi",
+      "BkbeWy9d",
+      "E4GGLvTQ",
+      "90L3ROqd",
+      "bmkmkpWe",
+      "roHVvky7",
+      "D1a5f87U",
+      "E8J1yCLN",
+      "OZUvQOtI",
+      "0CGUn8RU",
+      "VVuhLDRM",
+      "1O8U3MjF",
+      "kffRMhHP",
+      "CIDMbLzA",
+      "dF3VOnOS",
+      "Th2MiQSF",
+      "a9BblGBe",
+      "soCZBZR3",
+      "ZB8ED9uv",
+      "n6D2riBy",
+      "x4tHBfLq",
+      "3CikCgqn",
+      "oEvbZOnr",
+      "eNUe6ZRV",
+      "LMS8Dbv2",
+      "IwQap0Zq",
+      "jXhNMHE2",
+      "QcvhJUQt",
+      "5DgjUO7A",
+      "Zs8tLLXZ",
+      "Nf07LJFe",
+      "3D5FhWPp",
+      "TCLvu3ia",
+      "wfPGgvKN",
+      "z30mnfEB",
+      "gczSZes2",
+      "iBHcqDNK",
+      "wuD3nEYd",
+      "qQnUQnoX",
+      "YzfndvJd",
+      "U4KT8dI5",
+      "mGmqmeno",
+      "E3ynXLlS",
+      "oNm4izDF",
+      "z8uU7V7Q"
+    ]
+  },
+  "utc_first_heldout_start": "2026-08-01T00:06:47",
+  "header_exclusions": {
+    "scanned": 12710,
+    "non_target_or_conflicting_speed": 5831,
+    "bot_title": 38,
+    "unrated_or_missing_time_control": 45
+  },
+  "replay_exclusions": {
+    "forced_decisions": 177
+  },
+  "retained_train_decisions": 15318,
+  "train_candidate_moves": 467102,
+  "train_candidate_destinations": 327670,
+  "heldout_candidate_moves": 109237,
+  "heldout_candidate_destinations": 76149,
+  "controls": {
+    "distinct_uniform_priors_verified": true,
+    "flat_equivalence_max_error": 3.3306690738754696e-16,
+    "both_gradients_checked": true
+  },
+  "heldout_all": {
+    "decisions": 3536,
+    "games": 66,
+    "flat": {
+      "nll": 2.9002834487504865,
+      "top1": 0.2146493212669683
+    },
+    "hierarchy": {
+      "nll": 3.018832796137613,
+      "top1": 0.16459276018099547
+    },
+    "hierarchy_minus_flat_nll": 0.11854934738712708,
+    "paired_95_game_bootstrap_nll": [
+      0.09333489862806729,
+      0.14247243693515219
+    ],
+    "hierarchy_minus_flat_top1": -0.05005656108597285,
+    "paired_95_game_bootstrap_top1": [
+      -0.06194158696354889,
+      -0.03883759681276784
+    ]
+  },
+  "heldout_primary": {
+    "decisions": 1601,
+    "games": 26,
+    "flat": {
+      "nll": 2.959766019687345,
+      "top1": 0.20174890693316677
+    },
+    "hierarchy": {
+      "nll": 3.0961572087763134,
+      "top1": 0.13991255465334165
+    },
+    "hierarchy_minus_flat_nll": 0.13639118908896877,
+    "paired_95_game_bootstrap_nll": [
+      0.10564245996972037,
+      0.17256725219920793
+    ],
+    "hierarchy_minus_flat_top1": -0.06183635227982511,
+    "paired_95_game_bootstrap_top1": [
+      -0.07776525020088919,
+      -0.04804938258886433
+    ]
+  },
+  "heldout_secondary": {
+    "decisions": 1935,
+    "games": 46,
+    "flat": {
+      "nll": 2.8510681536239177,
+      "top1": 0.22532299741602066
+    },
+    "hierarchy": {
+      "nll": 2.954855336378152,
+      "top1": 0.18501291989664082
+    },
+    "hierarchy_minus_flat_nll": 0.10378718275423376,
+    "paired_95_game_bootstrap_nll": [
+      0.07440853138047736,
+      0.13396323860098963
+    ],
+    "hierarchy_minus_flat_top1": -0.040310077519379844,
+    "paired_95_game_bootstrap_top1": [
+      -0.058233469950310104,
+      -0.024047295652982532
+    ]
+  },
+  "heldout_by_rating": {
+    "<1000": {
+      "decisions": 254,
+      "games": 10,
+      "flat": {
+        "nll": 2.7135804322737744,
+        "top1": 0.2559055118110236
+      },
+      "hierarchy": {
+        "nll": 2.760981653527835,
+        "top1": 0.2125984251968504
+      },
+      "hierarchy_minus_flat_nll": 0.04740122125406119,
+      "paired_95_game_bootstrap_nll": [
+        -0.01991305712160325,
+        0.11737282813503526
+      ],
+      "hierarchy_minus_flat_top1": -0.04330708661417323,
+      "paired_95_game_bootstrap_top1": [
+        -0.09860200808813276,
+        -0.008732675147142587
+      ]
+    },
+    "1000-1399": {
+      "decisions": 496,
+      "games": 13,
+      "flat": {
+        "nll": 2.771872912979906,
+        "top1": 0.25201612903225806
+      },
+      "hierarchy": {
+        "nll": 2.8642367121453405,
+        "top1": 0.22782258064516128
+      },
+      "hierarchy_minus_flat_nll": 0.09236379916543454,
+      "paired_95_game_bootstrap_nll": [
+        0.026976044594152843,
+        0.15100395859137464
+      ],
+      "hierarchy_minus_flat_top1": -0.024193548387096774,
+      "paired_95_game_bootstrap_top1": [
+        -0.050343996550428635,
+        0.006470545977011489
+      ]
+    },
+    "1400-1699": {
+      "decisions": 685,
+      "games": 14,
+      "flat": {
+        "nll": 2.8719128540343704,
+        "top1": 0.2116788321167883
+      },
+      "hierarchy": {
+        "nll": 2.9876832493218863,
+        "top1": 0.16204379562043797
+      },
+      "hierarchy_minus_flat_nll": 0.11577039528751606,
+      "paired_95_game_bootstrap_nll": [
+        0.06081256402602305,
+        0.15808487291994508
+      ],
+      "hierarchy_minus_flat_top1": -0.049635036496350364,
+      "paired_95_game_bootstrap_top1": [
+        -0.07899522398887612,
+        -0.022453194318077626
+      ]
+    },
+    "1700-1999": {
+      "decisions": 500,
+      "games": 15,
+      "flat": {
+        "nll": 2.97091635522633,
+        "top1": 0.202
+      },
+      "hierarchy": {
+        "nll": 3.098262601772144,
+        "top1": 0.16
+      },
+      "hierarchy_minus_flat_nll": 0.12734624654581353,
+      "paired_95_game_bootstrap_nll": [
+        0.07776052209964528,
+        0.17636994021525898
+      ],
+      "hierarchy_minus_flat_top1": -0.042,
+      "paired_95_game_bootstrap_top1": [
+        -0.08091286307053942,
+        -0.001948623116134756
+      ]
+    },
+    "2000-2199": {
+      "decisions": 587,
+      "games": 14,
+      "flat": {
+        "nll": 3.0986577343855304,
+        "top1": 0.18739352640545145
+      },
+      "hierarchy": {
+        "nll": 3.256500064663004,
+        "top1": 0.1260647359454855
+      },
+      "hierarchy_minus_flat_nll": 0.15784233027747324,
+      "paired_95_game_bootstrap_nll": [
+        0.11589071901349861,
+        0.2030001256964562
+      ],
+      "hierarchy_minus_flat_top1": -0.06132879045996593,
+      "paired_95_game_bootstrap_top1": [
+        -0.08993785540381416,
+        -0.03642167526567072
+      ]
+    },
+    "2200-2399": {
+      "decisions": 349,
+      "games": 7,
+      "flat": {
+        "nll": 2.9215693331848445,
+        "top1": 0.2034383954154728
+      },
+      "hierarchy": {
+        "nll": 3.1144628164164336,
+        "top1": 0.11174785100286533
+      },
+      "hierarchy_minus_flat_nll": 0.19289348323158892,
+      "hierarchy_minus_flat_top1": -0.09169054441260745
+    },
+    "2400-2599": {
+      "decisions": 451,
+      "games": 6,
+      "flat": {
+        "nll": 2.8138802416128144,
+        "top1": 0.2394678492239468
+      },
+      "hierarchy": {
+        "nll": 2.8899591292705216,
+        "top1": 0.17738359201773837
+      },
+      "hierarchy_minus_flat_nll": 0.07607888765770739,
+      "hierarchy_minus_flat_top1": -0.06208425720620843
+    },
+    "2600-2799": {
+      "decisions": 214,
+      "games": 3,
+      "flat": {
+        "nll": 2.9485309401226307,
+        "top1": 0.1588785046728972
+      },
+      "hierarchy": {
+        "nll": 3.061042350763339,
+        "top1": 0.14485981308411214
+      },
+      "hierarchy_minus_flat_nll": 0.1125114106407088,
+      "hierarchy_minus_flat_top1": -0.014018691588785047
+    },
+    "2800-3000": {
+      "decisions": 0,
+      "games": 0
+    }
+  },
+  "heldout_by_speed": {
+    "blitz": {
+      "decisions": 2216,
+      "games": 36,
+      "flat": {
+        "nll": 2.8972420971119113,
+        "top1": 0.20848375451263537
+      },
+      "hierarchy": {
+        "nll": 3.008428851863909,
+        "top1": 0.1588447653429603
+      },
+      "hierarchy_minus_flat_nll": 0.11118675475199755,
+      "paired_95_game_bootstrap_nll": [
+        0.08540774103940743,
+        0.1392437323452037
+      ],
+      "hierarchy_minus_flat_top1": -0.04963898916967509,
+      "paired_95_game_bootstrap_top1": [
+        -0.06241578225825256,
+        -0.038232618003874
+      ]
+    },
+    "rapid": {
+      "decisions": 879,
+      "games": 22,
+      "flat": {
+        "nll": 2.9763308362773366,
+        "top1": 0.20591581342434584
+      },
+      "hierarchy": {
+        "nll": 3.094689010633654,
+        "top1": 0.15358361774744028
+      },
+      "hierarchy_minus_flat_nll": 0.11835817435631792,
+      "paired_95_game_bootstrap_nll": [
+        0.06841901008186212,
+        0.17382754541057785
+      ],
+      "hierarchy_minus_flat_top1": -0.05233219567690557,
+      "paired_95_game_bootstrap_top1": [
+        -0.08305631392954647,
+        -0.02025333423287789
+      ]
+    },
+    "classical": {
+      "decisions": 441,
+      "games": 8,
+      "flat": {
+        "nll": 2.7639886224352503,
+        "top1": 0.26303854875283444
+      },
+      "hierarchy": {
+        "nll": 2.9199156259981787,
+        "top1": 0.21541950113378686
+      },
+      "hierarchy_minus_flat_nll": 0.15592700356292818,
+      "paired_95_game_bootstrap_nll": [
+        0.11516327645126745,
+        0.2076428556396895
+      ],
+      "hierarchy_minus_flat_top1": -0.047619047619047616,
+      "paired_95_game_bootstrap_top1": [
+        -0.07796730376247146,
+        -0.027667239358849585
+      ]
+    }
+  },
+  "heldout_by_speed_and_rating": {
+    "blitz": {
+      "<1000": {
+        "decisions": 169,
+        "games": 5,
+        "flat": {
+          "nll": 2.587944982077694,
+          "top1": 0.28402366863905326
+        },
+        "hierarchy": {
+          "nll": 2.6748357495331625,
+          "top1": 0.23076923076923078
+        },
+        "hierarchy_minus_flat_nll": 0.08689076745546853,
+        "hierarchy_minus_flat_top1": -0.05325443786982249
+      },
+      "1000-1399": {
+        "decisions": 309,
+        "games": 6,
+        "flat": {
+          "nll": 2.7082826646132183,
+          "top1": 0.2524271844660194
+        },
+        "hierarchy": {
+          "nll": 2.7655701683585026,
+          "top1": 0.22330097087378642
+        },
+        "hierarchy_minus_flat_nll": 0.05728750374528425,
+        "hierarchy_minus_flat_top1": -0.02912621359223301
+      },
+      "1400-1699": {
+        "decisions": 233,
+        "games": 6,
+        "flat": {
+          "nll": 2.948598471483118,
+          "top1": 0.14163090128755365
+        },
+        "hierarchy": {
+          "nll": 3.0181455576034173,
+          "top1": 0.11158798283261803
+        },
+        "hierarchy_minus_flat_nll": 0.06954708612029993,
+        "hierarchy_minus_flat_top1": -0.030042918454935622
+      },
+      "1700-1999": {
+        "decisions": 221,
+        "games": 5,
+        "flat": {
+          "nll": 3.1483821313145097,
+          "top1": 0.1583710407239819
+        },
+        "hierarchy": {
+          "nll": 3.296805769366957,
+          "top1": 0.08144796380090498
+        },
+        "hierarchy_minus_flat_nll": 0.14842363805244774,
+        "hierarchy_minus_flat_top1": -0.07692307692307693
+      },
+      "2000-2199": {
+        "decisions": 377,
+        "games": 7,
+        "flat": {
+          "nll": 3.068172947089586,
+          "top1": 0.1962864721485411
+        },
+        "hierarchy": {
+          "nll": 3.22684132687752,
+          "top1": 0.15119363395225463
+        },
+        "hierarchy_minus_flat_nll": 0.15866837978793383,
+        "hierarchy_minus_flat_top1": -0.04509283819628647
+      },
+      "2200-2399": {
+        "decisions": 242,
+        "games": 4,
+        "flat": {
+          "nll": 2.9194369247145113,
+          "top1": 0.21487603305785125
+        },
+        "hierarchy": {
+          "nll": 3.1127855846597594,
+          "top1": 0.1322314049586777
+        },
+        "hierarchy_minus_flat_nll": 0.1933486599452478,
+        "hierarchy_minus_flat_top1": -0.08264462809917356
+      },
+      "2400-2599": {
+        "decisions": 451,
+        "games": 6,
+        "flat": {
+          "nll": 2.8138802416128144,
+          "top1": 0.2394678492239468
+        },
+        "hierarchy": {
+          "nll": 2.8899591292705216,
+          "top1": 0.17738359201773837
+        },
+        "hierarchy_minus_flat_nll": 0.07607888765770739,
+        "hierarchy_minus_flat_top1": -0.06208425720620843
+      },
+      "2600-2799": {
+        "decisions": 214,
+        "games": 3,
+        "flat": {
+          "nll": 2.9485309401226307,
+          "top1": 0.1588785046728972
+        },
+        "hierarchy": {
+          "nll": 3.061042350763339,
+          "top1": 0.14485981308411214
+        },
+        "hierarchy_minus_flat_nll": 0.1125114106407088,
+        "hierarchy_minus_flat_top1": -0.014018691588785047
+      },
+      "2800-3000": {
+        "decisions": 0,
+        "games": 0
+      }
+    },
+    "rapid": {
+      "<1000": {
+        "decisions": 75,
+        "games": 4,
+        "flat": {
+          "nll": 3.0454692797310456,
+          "top1": 0.18666666666666668
+        },
+        "hierarchy": {
+          "nll": 3.0168832524730904,
+          "top1": 0.18666666666666668
+        },
+        "hierarchy_minus_flat_nll": -0.028586027257956115,
+        "hierarchy_minus_flat_top1": 0.0
+      },
+      "1000-1399": {
+        "decisions": 116,
+        "games": 5,
+        "flat": {
+          "nll": 2.864224789721185,
+          "top1": 0.22413793103448276
+        },
+        "hierarchy": {
+          "nll": 3.004160274807419,
+          "top1": 0.21551724137931033
+        },
+        "hierarchy_minus_flat_nll": 0.13993548508623446,
+        "hierarchy_minus_flat_top1": -0.008620689655172414
+      },
+      "1400-1699": {
+        "decisions": 170,
+        "games": 4,
+        "flat": {
+          "nll": 3.072365664833962,
+          "top1": 0.23529411764705882
+        },
+        "hierarchy": {
+          "nll": 3.1697491187320965,
+          "top1": 0.16470588235294117
+        },
+        "hierarchy_minus_flat_nll": 0.0973834538981336,
+        "hierarchy_minus_flat_top1": -0.07058823529411765
+      },
+      "1700-1999": {
+        "decisions": 201,
+        "games": 8,
+        "flat": {
+          "nll": 2.7756095519720803,
+          "top1": 0.22885572139303484
+        },
+        "hierarchy": {
+          "nll": 2.8752521650913048,
+          "top1": 0.21890547263681592
+        },
+        "hierarchy_minus_flat_nll": 0.09964261311922365,
+        "paired_95_game_bootstrap_nll": [
+          0.010381437117184679,
+          0.23682461611327862
+        ],
+        "hierarchy_minus_flat_top1": -0.009950248756218905,
+        "paired_95_game_bootstrap_top1": [
+          -0.0981423588258523,
+          0.05001146788990825
+        ]
+      },
+      "2000-2199": {
+        "decisions": 210,
+        "games": 7,
+        "flat": {
+          "nll": 3.153385185864441,
+          "top1": 0.17142857142857143
+        },
+        "hierarchy": {
+          "nll": 3.3097445605921827,
+          "top1": 0.08095238095238096
+        },
+        "hierarchy_minus_flat_nll": 0.15635937472774158,
+        "hierarchy_minus_flat_top1": -0.09047619047619047
+      },
+      "2200-2399": {
+        "decisions": 107,
+        "games": 3,
+        "flat": {
+          "nll": 2.926392163556998,
+          "top1": 0.17757009345794392
+        },
+        "hierarchy": {
+          "nll": 3.1182561816978813,
+          "top1": 0.06542056074766354
+        },
+        "hierarchy_minus_flat_nll": 0.19186401814088372,
+        "hierarchy_minus_flat_top1": -0.11214953271028037
+      },
+      "2400-2599": {
+        "decisions": 0,
+        "games": 0
+      },
+      "2600-2799": {
+        "decisions": 0,
+        "games": 0
+      },
+      "2800-3000": {
+        "decisions": 0,
+        "games": 0
+      }
+    },
+    "classical": {
+      "<1000": {
+        "decisions": 10,
+        "games": 1,
+        "flat": {
+          "nll": 2.347653184657992,
+          "top1": 0.3
+        },
+        "hierarchy": {
+          "nll": 2.297585438948399,
+          "top1": 0.1
+        },
+        "hierarchy_minus_flat_nll": -0.05006774570959285,
+        "hierarchy_minus_flat_top1": -0.2
+      },
+      "1000-1399": {
+        "decisions": 71,
+        "games": 2,
+        "flat": {
+          "nll": 2.8977400826041038,
+          "top1": 0.29577464788732394
+        },
+        "hierarchy": {
+          "nll": 3.0650371172345205,
+          "top1": 0.2676056338028169
+        },
+        "hierarchy_minus_flat_nll": 0.16729703463041545,
+        "hierarchy_minus_flat_top1": -0.028169014084507043
+      },
+      "1400-1699": {
+        "decisions": 282,
+        "games": 4,
+        "flat": {
+          "nll": 2.6877116955184532,
+          "top1": 0.2553191489361702
+        },
+        "hierarchy": {
+          "nll": 2.852758016593758,
+          "top1": 0.20212765957446807
+        },
+        "hierarchy_minus_flat_nll": 0.16504632107530462,
+        "hierarchy_minus_flat_top1": -0.05319148936170213
+      },
+      "1700-1999": {
+        "decisions": 78,
+        "games": 2,
+        "flat": {
+          "nll": 2.9713872646957737,
+          "top1": 0.2564102564102564
+        },
+        "hierarchy": {
+          "nll": 3.1104043675977207,
+          "top1": 0.23076923076923078
+        },
+        "hierarchy_minus_flat_nll": 0.139017102901947,
+        "hierarchy_minus_flat_top1": -0.02564102564102564
+      },
+      "2000-2199": {
+        "decisions": 0,
+        "games": 0
+      },
+      "2200-2399": {
+        "decisions": 0,
+        "games": 0
+      },
+      "2400-2599": {
+        "decisions": 0,
+        "games": 0
+      },
+      "2600-2799": {
+        "decisions": 0,
+        "games": 0
+      },
+      "2800-3000": {
+        "decisions": 0,
+        "games": 0
+      }
+    }
+  },
+  "heldout_all_destinations_singleton": {
+    "decisions": 341,
+    "games": 42,
+    "flat": {
+      "nll": 1.569937235860985,
+      "top1": 0.39002932551319647
+    },
+    "hierarchy": {
+      "nll": 1.545845355652955,
+      "top1": 0.39882697947214074
+    },
+    "hierarchy_minus_flat_nll": -0.02409188020803008,
+    "paired_95_game_bootstrap_nll": [
+      -0.05244400470173643,
+      0.007680839914853107
+    ],
+    "hierarchy_minus_flat_top1": 0.008797653958944282,
+    "paired_95_game_bootstrap_top1": [
+      -0.029061005137896417,
+      0.04818016441704158
+    ]
+  },
+  "heldout_at_least_one_multimove_destination": {
+    "decisions": 3195,
+    "games": 66,
+    "flat": {
+      "nll": 3.0422703215502733,
+      "top1": 0.19593114241001566
+    },
+    "hierarchy": {
+      "nll": 3.1760436622425487,
+      "top1": 0.13959311424100157
+    },
+    "hierarchy_minus_flat_nll": 0.1337733406922753,
+    "paired_95_game_bootstrap_nll": [
+      0.10923717577080433,
+      0.15592068386369068
+    ],
+    "hierarchy_minus_flat_top1": -0.056338028169014086,
+    "paired_95_game_bootstrap_top1": [
+      -0.06793737553932956,
+      -0.04430073007018504
+    ]
+  },
+  "costs": {
+    "flat": {
+      "learned_parameters": 15,
+      "train_seconds": 2.0989239000000453,
+      "cached_batch_one_median_ms": 0.10209999982180307,
+      "cached_heldout_median_ms": 4.263599999831058,
+      "approx_training_fp_arithmetic_ops": 2041866400,
+      "approx_inference_fp_arithmetic_ops_per_decision": 836.0302601809955
+    },
+    "hierarchy": {
+      "learned_parameters": 15,
+      "train_seconds": 2.6908425000001444,
+      "cached_batch_one_median_ms": 0.12169999990874203,
+      "cached_heldout_median_ms": 4.481699999814737,
+      "approx_training_fp_arithmetic_ops": 2094293600,
+      "approx_inference_fp_arithmetic_ops_per_decision": 879.1009615384615
+    }
+  },
+  "prep_seconds": 14.12138479999976,
+  "control_seconds": 0.27600540000003093,
+  "cost_scope": "CPU NumPy. FP estimate counts dense score, softmax arithmetic and gradient arithmetic. It excludes exp/log, optimizer bookkeeping, preparation, metric reductions and bootstrap. Timings exclude mask preparation in cached scoring.",
+  "colab_cu": 0,
+  "wall_seconds": 19.37300359999972
+}
