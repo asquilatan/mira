@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "archive_month": "2026-07",
+  "purpose": "Independent exploratory replication of the August matched transfer screen; exclude from final and named baseline comparisons.",
+  "source_url": "https://database.lichess.org/standard/lichess_db_standard_rated_2026-07.pgn.zst",
+  "http_status": 206,
+  "http_content_range": "bytes 0-4194303/29051046504",
+  "compressed_prefix_bytes": 4194304,
+  "compressed_prefix_sha256": "ccefea0ca9bd459ed6005ec2f2db19bac4d0da68f1020d271d19e979f54384b6",
+  "pgn_bytes": 29883178,
+  "pgn_sha256": "22801af091c4cce99f67da5c16536ad75efc4a1ac9bbce20b60c254b741f97d3",
+  "local_pgn": "data/pilot-2026-07.pgn",
+  "game_count": 12793,
+  "utc_dates": {
+    "2026.07.01": 12793
+  },
+  "extraction": "Decode bounded prefix and discard from the final Event header onward, keeping preceding newline.",
+  "acquisition_wall_seconds": 2.720681099999638,
+  "acquisition_and_extraction_wall_seconds": 3.787312899999961
+}
