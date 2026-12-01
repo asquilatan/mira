@@ -1,0 +1,78 @@
+{
+  "purpose": "Controlled empirical audit of GPU training bottlenecks on GTX 1660 SUPER.",
+  "reproduce": "python experiments/gpu_bottleneck_audit.py",
+  "device": {
+    "gpu": "NVIDIA GeForce GTX 1660 SUPER",
+    "torch": "2.14.1+cu126",
+    "cpu": "AMD64 Windows"
+  },
+  "model_params": 343941,
+  "dataset_slice": {
+    "n": 32768,
+    "mean_legal": 29.47,
+    "max_legal": 68
+  },
+  "arms": [
+    {
+      "arm": "numpy_cpu_b32",
+      "batch_size": 32,
+      "pos_per_sec": 100.4,
+      "ms_per_step": 318.77,
+      "verdict": "baseline_numpy_cpu"
+    },
+    {
+      "arm": "torch_cpu_b512",
+      "batch_size": 512,
+      "pos_per_sec": 299.4,
+      "ms_per_step": 1710.29,
+      "verdict": "baseline_torch_cpu"
+    },
+    {
+      "arm": "gpu_naive_indexed_fp32_b512",
+      "batch_size": 512,
+      "pos_per_sec": 3820.9,
+      "ms_per_step": 134.0,
+      "verdict": "before_fix_IndexBackward0_bottleneck"
+    },
+    {
+      "arm": "gpu_naive_sdpa_fp32_b512",
+      "batch_size": 512,
+      "pos_per_sec": 3571.5,
+      "ms_per_step": 143.36,
+      "verdict": "disproven_no_gain_at_64_tokens"
+    },
+    {
+      "arm": "gpu_zero_atomic_amp_fp16_b512",
+      "batch_size": 512,
+      "pos_per_sec": 2089.6,
+      "ms_per_step": 245.03,
+      "verdict": "disproven_slower_without_tensor_cores"
+    },
+    {
+      "arm": "gpu_zero_atomic_fp32_unb_b512",
+      "batch_size": 512,
+      "pos_per_sec": 8522.1,
+      "ms_per_step": 60.08,
+      "verdict": "proven_eliminating_IndexBackward0_plus_fused_adamw"
+    },
+    {
+      "arm": "gpu_zero_atomic_fp32_bkt_b512",
+      "batch_size": 512,
+      "pos_per_sec": 8279.4,
+      "ms_per_step": 61.84,
+      "verdict": "proven_with_move_count_bucketing"
+    },
+    {
+      "arm": "gpu_zero_atomic_fp32_bkt_b1024",
+      "batch_size": 1024,
+      "pos_per_sec": 8500.0,
+      "ms_per_step": 120.47,
+      "verdict": "proven_optimal_local_gpu_config"
+    }
+  ],
+  "compute": {
+    "cpu_process_seconds": 45.344,
+    "wall_seconds": 43.676,
+    "colab_compute_units": 0
+  }
+}
