@@ -1,0 +1,170 @@
+{
+  "pgn_sha256": "e1f9c9cdbe1b3a056862ff43ad594bd7a4d70be0e5bded9a9a46cecaf21847ad",
+  "selected_games_fingerprint": "bc2c8ed5d3fde25178cc3bf5eb25e5ff07a3a98cde2bede996134d9e08f19ce8",
+  "source": "data\\pilot-2026-08.pgn",
+  "game_exclusions": {
+    "scanned_games": 12710,
+    "non_target_speed_bullet": 5790,
+    "no_primary_mover": 5916,
+    "incomplete_or_invalid_replay": 2,
+    "forced_decisions": 64,
+    "no_sampled_decision": 28,
+    "non_target_speed_ultrabullet": 41,
+    "known_bot": 38,
+    "unrated": 39,
+    "non_target_speed_correspondence": 6
+  },
+  "eval_support": {
+    "all_eval": 2699,
+    "small_or_missing_donor_pool": 60
+  },
+  "fitting_games": 566,
+  "fitting_decisions": 5326,
+  "fitting_dates": [
+    "2026.08.01",
+    "2026.08.01"
+  ],
+  "eval_games_before_donor_filter": 284,
+  "evaluation_dates": [
+    "2026.08.01",
+    "2026.08.01"
+  ],
+  "fitting_end_utc_epoch": 1785542755,
+  "evaluation_start_utc_epoch": 1785542758,
+  "supported_by_speed_and_band": {
+    "blitz/2000-2199": 1727,
+    "blitz/2200-2399": 470,
+    "blitz/2400-2599": 161,
+    "blitz/2600-2799": 2,
+    "rapid/2000-2199": 246,
+    "rapid/2200-2399": 33
+  },
+  "full_eval_chronological_vs_reversed": {
+    "top1_pp_gain": {
+      "delta": 0.1111522763967514,
+      "game_bootstrap_95pct": [
+        -0.15161372239995388,
+        0.41002331642400097
+      ]
+    },
+    "nll_nats_reduction": {
+      "delta": 0.00031897943699732423,
+      "game_bootstrap_95pct": [
+        -0.00030986602714719937,
+        0.0009295756393181522
+      ]
+    }
+  },
+  "metrics": {
+    "supported": {
+      "decisions": 2639,
+      "games": 283,
+      "scores": {
+        "chronological": {
+          "top1_percent": 25.539976119995117,
+          "nll": 2.7806360721588135
+        },
+        "reversed": {
+          "top1_percent": 25.388404846191406,
+          "nll": 2.7810308933258057
+        },
+        "matched_donor": {
+          "top1_percent": 25.577869415283203,
+          "nll": 2.7812724113464355
+        }
+      },
+      "chronological_vs_reversed": {
+        "top1_pp_gain": {
+          "delta": 0.1515725702047348,
+          "game_bootstrap_95pct": [
+            -0.11418820589072731,
+            0.4423635347548779
+          ]
+        },
+        "nll_nats_reduction": {
+          "delta": 0.0003948861558455974,
+          "game_bootstrap_95pct": [
+            -0.0002724146164125793,
+            0.0010526931657320424
+          ]
+        }
+      },
+      "chronological_vs_donor": {
+        "top1_pp_gain": {
+          "delta": -0.0378931425511837,
+          "game_bootstrap_95pct": [
+            -0.2988724859984336,
+            0.23107386877524153
+          ]
+        },
+        "nll_nats_reduction": {
+          "delta": 0.0006362610147334635,
+          "game_bootstrap_95pct": [
+            -0.00043554906109365344,
+            0.0015343681428677083
+          ]
+        }
+      }
+    },
+    "quiet": {
+      "decisions": 1781,
+      "games": 279,
+      "scores": {
+        "chronological": {
+          "top1_percent": 6.232453346252441,
+          "nll": 3.368952751159668
+        },
+        "reversed": {
+          "top1_percent": 6.176305770874023,
+          "nll": 3.369389533996582
+        },
+        "matched_donor": {
+          "top1_percent": 6.344749927520752,
+          "nll": 3.3693490028381348
+        }
+      },
+      "chronological_vs_reversed": {
+        "top1_pp_gain": {
+          "delta": 0.0561482310295105,
+          "game_bootstrap_95pct": [
+            -0.2326968125199357,
+            0.33579126399778675
+          ]
+        },
+        "nll_nats_reduction": {
+          "delta": 0.0004365629574749619,
+          "game_bootstrap_95pct": [
+            -0.0004072761453175184,
+            0.0013096727486596295
+          ]
+        }
+      },
+      "chronological_vs_donor": {
+        "top1_pp_gain": {
+          "delta": -0.112296462059021,
+          "game_bootstrap_95pct": [
+            -0.3987364708472808,
+            0.16202901803862235
+          ]
+        },
+        "nll_nats_reduction": {
+          "delta": 0.0003958630550187081,
+          "game_bootstrap_95pct": [
+            -0.0008339436893469272,
+            0.0015723368913735981
+          ]
+        }
+      }
+    }
+  },
+  "parameters_per_head": 51,
+  "chronological_history_weight": 0.07301832735538483,
+  "reverse_history_weight": -0.0063453372567892075,
+  "estimated_fit_logit_and_gradient_flops": 1422141120,
+  "logit_flops_per_candidate": 102,
+  "history_projection_flops_per_candidate": 18,
+  "prep_wall_seconds": 29.418619500000204,
+  "elapsed_wall_seconds": 30.200335300000006,
+  "cpu_seconds": 29.875,
+  "colab_compute_units": 0
+}
