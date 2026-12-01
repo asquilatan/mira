@@ -1,0 +1,652 @@
+{
+  "purpose": "Empirical GTX 1660 SUPER multi-epoch training of the 344k compact model on full July pilot games.",
+  "reproduce": "python experiments/compact_local_gpu_run.py",
+  "device": {
+    "gpu": "NVIDIA GeForce GTX 1660 SUPER",
+    "torch": "2.14.1+cu126",
+    "cpu": "AMD64 Windows"
+  },
+  "model": {
+    "d_model": 96,
+    "n_layers": 4,
+    "n_heads": 3,
+    "d_ff": 192,
+    "d_policy": 32,
+    "d_time_promo": 16,
+    "d_time_hidden": 64,
+    "duration_bin_edges": [
+      0.0,
+      1.0,
+      2.0,
+      4.0,
+      8.0,
+      16.0,
+      32.0,
+      64.0,
+      128.0
+    ],
+    "duration_bin_reps": [
+      0.5,
+      1.5,
+      3.0,
+      6.0,
+      12.0,
+      24.0,
+      48.0,
+      96.0,
+      192.0
+    ],
+    "include_profile_descriptor": true,
+    "seed": 17,
+    "model_id": "mira_compact_ref",
+    "model_revision": "v1",
+    "parameter_count": 343941,
+    "checkpoint_dir": "D:\\mira_data\\checkpoints\\compact_344k_july_pilot"
+  },
+  "data": {
+    "train_decisions": 532096,
+    "train_games": 7988,
+    "eval_decisions": 6781,
+    "eval_games": 6781,
+    "smoke_subset_decisions": 2048
+  },
+  "training": {
+    "epochs": 4,
+    "batch_size": 512,
+    "lr_start": 0.002,
+    "lr_end": 0.0002,
+    "best_epoch": 4,
+    "fit_wall_seconds": 286.078,
+    "smoke_fit_wall_seconds": 6.467,
+    "history": [
+      {
+        "epoch": 1,
+        "train_move_nll": 2.723934,
+        "train_time_ce": 1.60738,
+        "epoch_wall_seconds": 68.351,
+        "train_pos_per_sec": 7784.7,
+        "eval_top1": 0.275918,
+        "eval_top3": 0.488424,
+        "eval_nll": 2.649323,
+        "eval_timing_mae_sec": 5.164,
+        "eval_timing_median_ae_sec": 3.577,
+        "eval_primary_top1": 0.238667,
+        "eval_primary_nll": 2.714032
+      },
+      {
+        "epoch": 2,
+        "train_move_nll": 2.566435,
+        "train_time_ce": 1.542311,
+        "epoch_wall_seconds": 70.379,
+        "train_pos_per_sec": 7560.5,
+        "eval_top1": 0.300251,
+        "eval_top3": 0.525586,
+        "eval_nll": 2.515071,
+        "eval_timing_mae_sec": 5.3035,
+        "eval_timing_median_ae_sec": 3.6544,
+        "eval_primary_top1": 0.272,
+        "eval_primary_nll": 2.531236
+      },
+      {
+        "epoch": 3,
+        "train_move_nll": 2.464181,
+        "train_time_ce": 1.49835,
+        "epoch_wall_seconds": 70.369,
+        "train_pos_per_sec": 7561.5,
+        "eval_top1": 0.322224,
+        "eval_top3": 0.549624,
+        "eval_nll": 2.430025,
+        "eval_timing_mae_sec": 4.8034,
+        "eval_timing_median_ae_sec": 3.0577,
+        "eval_primary_top1": 0.304,
+        "eval_primary_nll": 2.406028
+      },
+      {
+        "epoch": 4,
+        "train_move_nll": 2.383174,
+        "train_time_ce": 1.476719,
+        "epoch_wall_seconds": 70.242,
+        "train_pos_per_sec": 7575.2,
+        "eval_top1": 0.334316,
+        "eval_top3": 0.563191,
+        "eval_nll": 2.370489,
+        "eval_timing_mae_sec": 4.9065,
+        "eval_timing_median_ae_sec": 3.1961,
+        "eval_primary_top1": 0.329333,
+        "eval_primary_nll": 2.360869
+      }
+    ],
+    "max_reload_prob_diff": 0.0
+  },
+  "scores": {
+    "mira_344k_full_july": {
+      "overall": {
+        "n_decisions": 6781,
+        "n_games": 6781,
+        "n_movers": 6043,
+        "top1": 0.334316,
+        "top3": 0.563191,
+        "mean_nll": 2.370489,
+        "ece": 0.023386,
+        "timing_n": 6473,
+        "timing_status": "ok",
+        "timing_mae_sec": 4.9065,
+        "timing_median_ae_sec": 3.1961
+      },
+      "primary": {
+        "n_decisions": 750,
+        "n_games": 750,
+        "n_movers": 666,
+        "top1": 0.329333,
+        "top3": 0.566667,
+        "mean_nll": 2.360869,
+        "ece": 0.048032,
+        "timing_n": 728,
+        "timing_status": "ok",
+        "timing_mae_sec": 4.3173,
+        "timing_median_ae_sec": 3.0079
+      },
+      "secondary": {
+        "n_decisions": 6031,
+        "n_games": 6031,
+        "n_movers": 5380,
+        "top1": 0.334936,
+        "top3": 0.562759,
+        "mean_nll": 2.371685,
+        "ece": 0.022585,
+        "timing_n": 5745,
+        "timing_status": "ok",
+        "timing_mae_sec": 4.9812,
+        "timing_median_ae_sec": 3.2156
+      },
+      "by_speed": {
+        "blitz": {
+          "n_decisions": 4891,
+          "n_games": 4891,
+          "n_movers": 4279,
+          "top1": 0.333674,
+          "top3": 0.558986,
+          "mean_nll": 2.37562,
+          "ece": 0.025376,
+          "timing_n": 4676,
+          "timing_status": "ok",
+          "timing_mae_sec": 3.8287,
+          "timing_median_ae_sec": 2.731
+        },
+        "rapid": {
+          "n_decisions": 1814,
+          "n_games": 1814,
+          "n_movers": 1694,
+          "top1": 0.337927,
+          "top3": 0.576075,
+          "mean_nll": 2.348459,
+          "ece": 0.024976,
+          "timing_n": 1725,
+          "timing_status": "ok",
+          "timing_mae_sec": 7.4119,
+          "timing_median_ae_sec": 5.0845
+        },
+        "classical": {
+          "n_decisions": 76,
+          "n_games": 76,
+          "n_movers": 71,
+          "top1": 0.289474,
+          "top3": 0.526316,
+          "mean_nll": 2.566112,
+          "ece": 0.078344,
+          "timing_n": 72,
+          "timing_status": "ok",
+          "timing_mae_sec": 14.8825,
+          "timing_median_ae_sec": 10.3098
+        }
+      },
+      "by_stage": {
+        "opening_ply_lt_10": {
+          "n_decisions": 1357,
+          "n_games": 1357,
+          "n_movers": 1306,
+          "top1": 0.431098,
+          "top3": 0.696389,
+          "mean_nll": 1.951556,
+          "ece": 0.028957,
+          "timing_n": 1065,
+          "timing_status": "ok",
+          "timing_mae_sec": 3.082,
+          "timing_median_ae_sec": 2.0553
+        },
+        "middlegame_ply_10_29": {
+          "n_decisions": 2317,
+          "n_games": 2317,
+          "n_movers": 2208,
+          "top1": 0.334053,
+          "top3": 0.550281,
+          "mean_nll": 2.443581,
+          "ece": 0.030865,
+          "timing_n": 2314,
+          "timing_status": "ok",
+          "timing_mae_sec": 5.3033,
+          "timing_median_ae_sec": 3.5268
+        },
+        "endgame_ply_ge_30": {
+          "n_decisions": 3107,
+          "n_games": 3107,
+          "n_movers": 2997,
+          "top1": 0.292243,
+          "top3": 0.514644,
+          "mean_nll": 2.498953,
+          "ece": 0.029092,
+          "timing_n": 3094,
+          "timing_status": "ok",
+          "timing_mae_sec": 5.2378,
+          "timing_median_ae_sec": 3.4834
+        }
+      }
+    },
+    "mira_344k_smoke_2k": {
+      "overall": {
+        "n_decisions": 6781,
+        "n_games": 6781,
+        "n_movers": 6043,
+        "top1": 0.221354,
+        "top3": 0.391683,
+        "mean_nll": 2.946497,
+        "ece": 0.085698,
+        "timing_n": 6473,
+        "timing_status": "ok",
+        "timing_mae_sec": 5.2499,
+        "timing_median_ae_sec": 3.8139
+      },
+      "primary": {
+        "n_decisions": 750,
+        "n_games": 750,
+        "n_movers": 666,
+        "top1": 0.185333,
+        "top3": 0.365333,
+        "mean_nll": 3.004095,
+        "ece": 0.060268,
+        "timing_n": 728,
+        "timing_status": "ok",
+        "timing_mae_sec": 4.2444,
+        "timing_median_ae_sec": 3.1741
+      },
+      "secondary": {
+        "n_decisions": 6031,
+        "n_games": 6031,
+        "n_movers": 5380,
+        "top1": 0.225833,
+        "top3": 0.394959,
+        "mean_nll": 2.939335,
+        "ece": 0.089307,
+        "timing_n": 5745,
+        "timing_status": "ok",
+        "timing_mae_sec": 5.3773,
+        "timing_median_ae_sec": 3.9117
+      },
+      "by_speed": {
+        "blitz": {
+          "n_decisions": 4891,
+          "n_games": 4891,
+          "n_movers": 4279,
+          "top1": 0.217542,
+          "top3": 0.386424,
+          "mean_nll": 2.959514,
+          "ece": 0.082551,
+          "timing_n": 4676,
+          "timing_status": "ok",
+          "timing_mae_sec": 4.2627,
+          "timing_median_ae_sec": 3.5072
+        },
+        "rapid": {
+          "n_decisions": 1814,
+          "n_games": 1814,
+          "n_movers": 1694,
+          "top1": 0.232635,
+          "top3": 0.402977,
+          "mean_nll": 2.914232,
+          "ece": 0.099617,
+          "timing_n": 1725,
+          "timing_status": "ok",
+          "timing_mae_sec": 7.5592,
+          "timing_median_ae_sec": 5.1545
+        },
+        "classical": {
+          "n_decisions": 76,
+          "n_games": 76,
+          "n_movers": 71,
+          "top1": 0.197368,
+          "top3": 0.460526,
+          "mean_nll": 2.878918,
+          "ece": 0.063557,
+          "timing_n": 72,
+          "timing_status": "ok",
+          "timing_mae_sec": 14.0346,
+          "timing_median_ae_sec": 6.6482
+        }
+      },
+      "by_stage": {
+        "opening_ply_lt_10": {
+          "n_decisions": 1357,
+          "n_games": 1357,
+          "n_movers": 1306,
+          "top1": 0.257185,
+          "top3": 0.469418,
+          "mean_nll": 2.841828,
+          "ece": 0.146643,
+          "timing_n": 1065,
+          "timing_status": "ok",
+          "timing_mae_sec": 4.2228,
+          "timing_median_ae_sec": 3.7239
+        },
+        "middlegame_ply_10_29": {
+          "n_decisions": 2317,
+          "n_games": 2317,
+          "n_movers": 2208,
+          "top1": 0.199827,
+          "top3": 0.337505,
+          "mean_nll": 3.086521,
+          "ece": 0.070857,
+          "timing_n": 2314,
+          "timing_status": "ok",
+          "timing_mae_sec": 5.3546,
+          "timing_median_ae_sec": 3.7056
+        },
+        "endgame_ply_ge_30": {
+          "n_decisions": 3107,
+          "n_games": 3107,
+          "n_movers": 2997,
+          "top1": 0.221757,
+          "top3": 0.398133,
+          "mean_nll": 2.887792,
+          "ece": 0.072013,
+          "timing_n": 3094,
+          "timing_status": "ok",
+          "timing_mae_sec": 5.5251,
+          "timing_median_ae_sec": 3.9598
+        }
+      }
+    },
+    "train_clock_median_timing": {
+      "overall": {
+        "n_decisions": 6781,
+        "n_games": 6781,
+        "n_movers": 6043,
+        "top1": 0.039965,
+        "top3": 0.107064,
+        "mean_nll": 3.311847,
+        "ece": 0.019515,
+        "timing_n": 6473,
+        "timing_status": "ok",
+        "timing_mae_sec": 4.6169,
+        "timing_median_ae_sec": 2.0
+      },
+      "primary": {
+        "n_decisions": 750,
+        "n_games": 750,
+        "n_movers": 666,
+        "top1": 0.049333,
+        "top3": 0.110667,
+        "mean_nll": 3.35262,
+        "ece": 0.010985,
+        "timing_n": 728,
+        "timing_status": "ok",
+        "timing_mae_sec": 3.6786,
+        "timing_median_ae_sec": 2.0
+      },
+      "secondary": {
+        "n_decisions": 6031,
+        "n_games": 6031,
+        "n_movers": 5380,
+        "top1": 0.0388,
+        "top3": 0.106616,
+        "mean_nll": 3.306777,
+        "ece": 0.020576,
+        "timing_n": 5745,
+        "timing_status": "ok",
+        "timing_mae_sec": 4.7358,
+        "timing_median_ae_sec": 2.0
+      },
+      "by_speed": {
+        "blitz": {
+          "n_decisions": 4891,
+          "n_games": 4891,
+          "n_movers": 4279,
+          "top1": 0.039051,
+          "top3": 0.104682,
+          "mean_nll": 3.318466,
+          "ece": 0.020252,
+          "timing_n": 4676,
+          "timing_status": "ok",
+          "timing_mae_sec": 3.5302,
+          "timing_median_ae_sec": 2.0
+        },
+        "rapid": {
+          "n_decisions": 1814,
+          "n_games": 1814,
+          "n_movers": 1694,
+          "top1": 0.042448,
+          "top3": 0.113561,
+          "mean_nll": 3.295761,
+          "ece": 0.01741,
+          "timing_n": 1725,
+          "timing_status": "ok",
+          "timing_mae_sec": 7.1606,
+          "timing_median_ae_sec": 3.0
+        },
+        "classical": {
+          "n_decisions": 76,
+          "n_games": 76,
+          "n_movers": 71,
+          "top1": 0.039474,
+          "top3": 0.105263,
+          "mean_nll": 3.269815,
+          "ece": 0.048644,
+          "timing_n": 72,
+          "timing_status": "ok",
+          "timing_mae_sec": 14.25,
+          "timing_median_ae_sec": 7.0
+        }
+      },
+      "by_stage": {
+        "opening_ply_lt_10": {
+          "n_decisions": 1357,
+          "n_games": 1357,
+          "n_movers": 1306,
+          "top1": 0.008843,
+          "top3": 0.024318,
+          "mean_nll": 3.299394,
+          "ece": 0.033341,
+          "timing_n": 1065,
+          "timing_status": "ok",
+          "timing_mae_sec": 2.7925,
+          "timing_median_ae_sec": 2.0
+        },
+        "middlegame_ply_10_29": {
+          "n_decisions": 2317,
+          "n_games": 2317,
+          "n_movers": 2208,
+          "top1": 0.024169,
+          "top3": 0.07596,
+          "mean_nll": 3.482983,
+          "ece": 0.024128,
+          "timing_n": 2314,
+          "timing_status": "ok",
+          "timing_mae_sec": 4.9417,
+          "timing_median_ae_sec": 2.0
+        },
+        "endgame_ply_ge_30": {
+          "n_decisions": 3107,
+          "n_games": 3107,
+          "n_movers": 2997,
+          "top1": 0.065336,
+          "top3": 0.166398,
+          "mean_nll": 3.189664,
+          "ece": 0.010134,
+          "timing_n": 3094,
+          "timing_status": "ok",
+          "timing_mae_sec": 5.0019,
+          "timing_median_ae_sec": 2.0
+        }
+      }
+    },
+    "uniform_legal": {
+      "overall": {
+        "n_decisions": 6781,
+        "n_games": 6781,
+        "n_movers": 6043,
+        "top1": 0.039965,
+        "top3": 0.107064,
+        "mean_nll": 3.311847,
+        "ece": 0.019515,
+        "timing_n": 0,
+        "timing_status": "unavailable",
+        "timing_mae_sec": null,
+        "timing_median_ae_sec": null
+      },
+      "primary": {
+        "n_decisions": 750,
+        "n_games": 750,
+        "n_movers": 666,
+        "top1": 0.049333,
+        "top3": 0.110667,
+        "mean_nll": 3.35262,
+        "ece": 0.010985,
+        "timing_n": 0,
+        "timing_status": "unavailable",
+        "timing_mae_sec": null,
+        "timing_median_ae_sec": null
+      },
+      "secondary": {
+        "n_decisions": 6031,
+        "n_games": 6031,
+        "n_movers": 5380,
+        "top1": 0.0388,
+        "top3": 0.106616,
+        "mean_nll": 3.306777,
+        "ece": 0.020576,
+        "timing_n": 0,
+        "timing_status": "unavailable",
+        "timing_mae_sec": null,
+        "timing_median_ae_sec": null
+      },
+      "by_speed": {
+        "blitz": {
+          "n_decisions": 4891,
+          "n_games": 4891,
+          "n_movers": 4279,
+          "top1": 0.039051,
+          "top3": 0.104682,
+          "mean_nll": 3.318466,
+          "ece": 0.020252,
+          "timing_n": 0,
+          "timing_status": "unavailable",
+          "timing_mae_sec": null,
+          "timing_median_ae_sec": null
+        },
+        "rapid": {
+          "n_decisions": 1814,
+          "n_games": 1814,
+          "n_movers": 1694,
+          "top1": 0.042448,
+          "top3": 0.113561,
+          "mean_nll": 3.295761,
+          "ece": 0.01741,
+          "timing_n": 0,
+          "timing_status": "unavailable",
+          "timing_mae_sec": null,
+          "timing_median_ae_sec": null
+        },
+        "classical": {
+          "n_decisions": 76,
+          "n_games": 76,
+          "n_movers": 71,
+          "top1": 0.039474,
+          "top3": 0.105263,
+          "mean_nll": 3.269815,
+          "ece": 0.048644,
+          "timing_n": 0,
+          "timing_status": "unavailable",
+          "timing_mae_sec": null,
+          "timing_median_ae_sec": null
+        }
+      },
+      "by_stage": {
+        "opening_ply_lt_10": {
+          "n_decisions": 1357,
+          "n_games": 1357,
+          "n_movers": 1306,
+          "top1": 0.008843,
+          "top3": 0.024318,
+          "mean_nll": 3.299394,
+          "ece": 0.033341,
+          "timing_n": 0,
+          "timing_status": "unavailable",
+          "timing_mae_sec": null,
+          "timing_median_ae_sec": null
+        },
+        "middlegame_ply_10_29": {
+          "n_decisions": 2317,
+          "n_games": 2317,
+          "n_movers": 2208,
+          "top1": 0.024169,
+          "top3": 0.07596,
+          "mean_nll": 3.482983,
+          "ece": 0.024128,
+          "timing_n": 0,
+          "timing_status": "unavailable",
+          "timing_mae_sec": null,
+          "timing_median_ae_sec": null
+        },
+        "endgame_ply_ge_30": {
+          "n_decisions": 3107,
+          "n_games": 3107,
+          "n_movers": 2997,
+          "top1": 0.065336,
+          "top3": 0.166398,
+          "mean_nll": 3.189664,
+          "ece": 0.010134,
+          "timing_n": 0,
+          "timing_status": "unavailable",
+          "timing_mae_sec": null,
+          "timing_median_ae_sec": null
+        }
+      }
+    }
+  },
+  "paired_vs_smoke_2k": {
+    "top1_diff": {
+      "mean_diff": 0.112963,
+      "ci_low": 0.10264,
+      "ci_high": 0.123437,
+      "n_decisions": 6781,
+      "n_clusters": 6781
+    },
+    "nll_diff": {
+      "mean_diff": -0.576009,
+      "ci_low": -0.600391,
+      "ci_high": -0.551442,
+      "n_decisions": 6781,
+      "n_clusters": 6781
+    }
+  },
+  "paired_vs_uniform": {
+    "top1_diff": {
+      "mean_diff": 0.294352,
+      "ci_low": 0.282403,
+      "ci_high": 0.306592,
+      "n_decisions": 6781,
+      "n_clusters": 6781
+    },
+    "nll_diff": {
+      "mean_diff": -0.941358,
+      "ci_low": -0.973663,
+      "ci_high": -0.908757,
+      "n_decisions": 6781,
+      "n_clusters": 6781
+    }
+  },
+  "compute": {
+    "cpu_process_seconds": 293.984,
+    "wall_seconds": 300.16,
+    "colab_compute_units": 0
+  }
+}
