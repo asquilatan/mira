@@ -20,3 +20,5 @@ date,session,device,work,wall_seconds,cpu_seconds,estimated_fit_flops,colab_cu,a
 2026-12-01,transfer-july-replication,local CPU,repeat matched transfer comparison on independent July games,41.32,41.016,845678400,0,padded logit and gradient arithmetic for both fits; evaluation separately in JSON
 2026-12-01,local-surprise-first,local CPU,replay and compact fit then latency profiling failed,,,621606750,0,matched compact fit estimate from definitive run; incomplete profiling and preparation uncounted
 2026-12-01,local-surprise-august,local CPU,four matched schedule fits with pre-move region likelihood,27.72,27.19,3992204400,0,fit estimate excludes exp log sqrt and integer board updates; per-model evaluation work in JSON
+2026-12-01,reply-screen-import,local CPU,source decoding failed before model execution,,,0,0,legacy script encoding corrected before retry
+2026-12-01,reply-screen,local CPU,root and three corrections fit on July and evaluated on August,36.37,35.34,1733389840,0,padded fit dot products and offset adds; scoring and reply pooling reported separately in JSON

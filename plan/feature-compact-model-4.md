@@ -3,13 +3,13 @@ goal: Build and profile the compact policy and timing model
 version: 2
 date_created: 2026-12-01
 owner: SOL
-status: Planned
+status: In progress
 tags: [architecture, profiling]
 ---
 
 # Introduction
 
-![Status Planned](https://img.shields.io/badge/status-Planned-blue)
+![Status In progress](https://img.shields.io/badge/status-In_progress-yellow)
 
 **Phase 4 — Build and profile the compact policy and timing model.** Deliver a working single-pass reference model on replayed games. Phase 5 uses this control to measure the value of training mixtures and additional computation.
 
@@ -25,7 +25,7 @@ Complete the tasks in order. The [reference design](../ARCHITECTURE.md#reference
 | Task | Description | Completed | Date |
 |---|---|---|---|
 | TASK-401 | **Register the control.** Record the owner-selected encoder size and timing design in `experiments/control.md`. The four-block width-96 and six-block width-128 models are candidates. Specify optimizer, loss weighting, duration representation, inference precision and missing-value behavior before profiling. | Open | — |
-| TASK-402 | **Implement the policy.** Encode the board, special-move rights, both ratings in their speed pool, time control, increment and pre-move clocks. Share the square encoder across legal source–destination pairs and distinguish promotion pieces. Mask padding before normalization. Terminal boards return an empty action set. | Open | — |
+| TASK-402 | **Implement the policy.** The [input adapter](../src/mira/compact_inputs.py) covers board state, rights, mover/opponent ratings, speed, clocks with validity flags and legal endpoints including promotions. Terminal boards return an empty action set. Next fit normalization on training data, implement the shared learned square encoder and legal-move scores, and mask padding before normalization. | In progress · input encoding verified | 2026-12-01 |
 | TASK-403 | **Implement timing and sampling.** Train the timing head only on usable duration labels. Support neutral population predictions and the confirmed profile interface. If timing is conditional on a candidate move, combine conditional forecasts with policy probabilities for a pre-move forecast. Live inference can sample a legal move and then its duration. Benchmark inference returns the full distribution without sleeping. | Open | — |
 | TASK-404 | **Exercise normal entry points.** Run a small train step and perform inference on a replayed game via the same adapter used by the scorer. Check that a short repeated batch can be fitted, finite gradients reach both supervised heads, and missing timing labels still allow move learning. Count unique learned weights and reserve capacity for any profiles planned for deployment. | Open | — |
 | TASK-405 | **Measure and restore.** On one L4 profile a representative batch, including transfers, padding and a complete optimizer step. Test restart with saved weights, optimizer, scheduler, data cursor and RNG. Record positions per CU, usable memory, full-model cost coverage, batch-one latency and the affordable phase 5 step count. Disconnect after profiling. | Open | — |
