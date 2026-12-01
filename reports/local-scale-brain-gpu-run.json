@@ -1,0 +1,236 @@
+{
+  "purpose": "Scaled 8x192 (~2.50M params) GTX 1660 SUPER run on full July pilot shards.",
+  "reproduce": "python experiments/scale_brain_local_gpu.py",
+  "device": {
+    "gpu": "NVIDIA GeForce GTX 1660 SUPER",
+    "torch": "2.14.1+cu126",
+    "cpu": "AMD64 Windows",
+    "peak_vram_mb": 3138.2
+  },
+  "model": {
+    "d_model": 192,
+    "n_layers": 8,
+    "n_heads": 6,
+    "d_ff": 384,
+    "d_policy": 64,
+    "d_time_promo": 16,
+    "d_time_hidden": 64,
+    "duration_bin_edges": [
+      0.0,
+      1.0,
+      2.0,
+      4.0,
+      8.0,
+      16.0,
+      32.0,
+      64.0,
+      128.0
+    ],
+    "duration_bin_reps": [
+      0.5,
+      1.5,
+      3.0,
+      6.0,
+      12.0,
+      24.0,
+      48.0,
+      96.0,
+      192.0
+    ],
+    "include_profile_descriptor": true,
+    "seed": 17,
+    "model_id": "mira_compact_8x192",
+    "model_revision": "v1",
+    "parameter_count": 2499581,
+    "checkpoint_dir": "D:\\mira_data\\checkpoints\\compact_2500k_july_pilot"
+  },
+  "data": {
+    "train_decisions": 532096,
+    "train_games": 7988,
+    "eval_decisions": 6781,
+    "eval_games": 6781
+  },
+  "training": {
+    "epochs": 3,
+    "batch_size": 512,
+    "lr_peak": 0.0012,
+    "lr_end": 0.00015,
+    "warmup_steps": 50,
+    "best_epoch": 3,
+    "fit_wall_seconds": 975.79,
+    "history": [
+      {
+        "epoch": 1,
+        "train_move_nll": 2.724777,
+        "train_time_ce": 1.620428,
+        "epoch_wall_seconds": 302.669,
+        "train_pos_per_sec": 1758.0,
+        "eval_top1": 0.27872,
+        "eval_top3": 0.487539,
+        "eval_nll": 2.633958,
+        "eval_timing_mae_sec": 4.9903,
+        "eval_timing_median_ae_sec": 3.3373,
+        "eval_primary_top1": 0.250667,
+        "eval_primary_nll": 2.687142
+      },
+      {
+        "epoch": 2,
+        "train_move_nll": 2.552329,
+        "train_time_ce": 1.565543,
+        "epoch_wall_seconds": 326.191,
+        "train_pos_per_sec": 1631.2,
+        "eval_top1": 0.300251,
+        "eval_top3": 0.525734,
+        "eval_nll": 2.519961,
+        "eval_timing_mae_sec": 5.2949,
+        "eval_timing_median_ae_sec": 3.5978,
+        "eval_primary_top1": 0.273333,
+        "eval_primary_nll": 2.550324
+      },
+      {
+        "epoch": 3,
+        "train_move_nll": 2.461537,
+        "train_time_ce": 1.524,
+        "epoch_wall_seconds": 338.715,
+        "train_pos_per_sec": 1570.9,
+        "eval_top1": 0.31662,
+        "eval_top3": 0.547117,
+        "eval_nll": 2.450576,
+        "eval_timing_mae_sec": 4.9416,
+        "eval_timing_median_ae_sec": 3.2693,
+        "eval_primary_top1": 0.308,
+        "eval_primary_nll": 2.481775
+      }
+    ]
+  },
+  "scores": {
+    "mira_2500k_full_july": {
+      "overall": {
+        "n_decisions": 6781,
+        "n_games": 6781,
+        "n_movers": 6043,
+        "top1": 0.31662,
+        "top3": 0.547117,
+        "mean_nll": 2.450576,
+        "ece": 0.020706,
+        "timing_n": 6473,
+        "timing_status": "ok",
+        "timing_mae_sec": 4.9416,
+        "timing_median_ae_sec": 3.2693
+      },
+      "primary": {
+        "n_decisions": 750,
+        "n_games": 750,
+        "n_movers": 666,
+        "top1": 0.308,
+        "top3": 0.54,
+        "mean_nll": 2.481775,
+        "ece": 0.036198,
+        "timing_n": 728,
+        "timing_status": "ok",
+        "timing_mae_sec": 4.1162,
+        "timing_median_ae_sec": 2.6665
+      },
+      "secondary": {
+        "n_decisions": 6031,
+        "n_games": 6031,
+        "n_movers": 5380,
+        "top1": 0.317692,
+        "top3": 0.548002,
+        "mean_nll": 2.446696,
+        "ece": 0.020491,
+        "timing_n": 5745,
+        "timing_status": "ok",
+        "timing_mae_sec": 5.0462,
+        "timing_median_ae_sec": 3.3306
+      },
+      "by_speed": {
+        "blitz": {
+          "n_decisions": 4891,
+          "n_games": 4891,
+          "n_movers": 4279,
+          "top1": 0.316704,
+          "top3": 0.545901,
+          "mean_nll": 2.452916,
+          "ece": 0.025076,
+          "timing_n": 4676,
+          "timing_status": "ok",
+          "timing_mae_sec": 3.8235,
+          "timing_median_ae_sec": 2.7521
+        },
+        "rapid": {
+          "n_decisions": 1814,
+          "n_games": 1814,
+          "n_movers": 1694,
+          "top1": 0.31753,
+          "top3": 0.553473,
+          "mean_nll": 2.436261,
+          "ece": 0.031106,
+          "timing_n": 1725,
+          "timing_status": "ok",
+          "timing_mae_sec": 7.5726,
+          "timing_median_ae_sec": 5.3883
+        },
+        "classical": {
+          "n_decisions": 76,
+          "n_games": 76,
+          "n_movers": 71,
+          "top1": 0.289474,
+          "top3": 0.473684,
+          "mean_nll": 2.641677,
+          "ece": 0.110429,
+          "timing_n": 72,
+          "timing_status": "ok",
+          "timing_mae_sec": 14.5203,
+          "timing_median_ae_sec": 10.1605
+        }
+      },
+      "by_stage": {
+        "opening_ply_lt_10": {
+          "n_decisions": 1357,
+          "n_games": 1357,
+          "n_movers": 1306,
+          "top1": 0.41857,
+          "top3": 0.683861,
+          "mean_nll": 2.014818,
+          "ece": 0.049413,
+          "timing_n": 1065,
+          "timing_status": "ok",
+          "timing_mae_sec": 2.8908,
+          "timing_median_ae_sec": 1.7005
+        },
+        "middlegame_ply_10_29": {
+          "n_decisions": 2317,
+          "n_games": 2317,
+          "n_movers": 2208,
+          "top1": 0.314631,
+          "top3": 0.53388,
+          "mean_nll": 2.550968,
+          "ece": 0.033395,
+          "timing_n": 2314,
+          "timing_status": "ok",
+          "timing_mae_sec": 5.2777,
+          "timing_median_ae_sec": 3.5253
+        },
+        "endgame_ply_ge_30": {
+          "n_decisions": 3107,
+          "n_games": 3107,
+          "n_movers": 2997,
+          "top1": 0.273576,
+          "top3": 0.497264,
+          "mean_nll": 2.566029,
+          "ece": 0.026811,
+          "timing_n": 3094,
+          "timing_status": "ok",
+          "timing_mae_sec": 5.3961,
+          "timing_median_ae_sec": 3.7332
+        }
+      }
+    }
+  },
+  "compute": {
+    "cpu_process_seconds": 958.562,
+    "wall_seconds": 979.574,
+    "colab_compute_units": 0
+  }
+}
