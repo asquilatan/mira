@@ -1,8 +1,8 @@
 # MIRA Benchmark Protocol
 
-Status: **Draft / October 2026 Inventory Complete**
+Status: **Frozen (TASK-104 Owner Confirmed, 2026-12-01)**
 
-This protocol specifies the deterministic data rules, pre-move isolation contracts, and scoring definitions implemented by the Phase 1 benchmark pipeline. Candidate numerical choices remain **open** until the owner reviews the coverage and confirms them (`TASK-104`, `ASSUMPTION-101`). [Research design](../plan/design-human-chess-1.md) · [October 2026 coverage inventory](../reports/data-inventory.md)
+This protocol specifies the deterministic data rules, pre-move isolation contracts, and scoring definitions implemented by the Phase 1 benchmark pipeline. All Phase 1 specification choices (`TASK-104`, `ASSUMPTION-101`) were confirmed by the project owner on `2026-12-01`. [Research design](../plan/design-human-chess-1.md) · [October 2026 coverage inventory](../reports/data-inventory.md)
 
 ## 1. Frozen Pipeline Contracts (Implemented & Verified)
 
@@ -37,15 +37,16 @@ This protocol specifies the deterministic data rules, pre-move isolation contrac
    - Timing accuracy (`MAE`, `median AE`, `timing_n`) uses its own denominator restricted to verified `duration_status == "ok"` decisions; models without timing outputs remain `unavailable`.
    - Paired comparisons report 95% bootstrap CIs stratified by `(speed, rating_band)` and clustered by `game_id`, with `mover`-clustered sensitivity checks.
 
-## 2. Open Protocol Decisions (Awaiting Owner Confirmation)
+## 2. Confirmed Protocol Decisions (`TASK-104`)
 
-| Decision | Proposed Setting (`design-human-chess-1.md`) | Status |
+| Decision | Confirmed Setting (`2026-12-01`) | Status |
 |---|---|---|
 | **First archive** | `lichess_db_standard_rated_2026-10.pgn.zst` (October 2026 Lichess standard rated games; ~31 GB, 95,395,628 games; post-cutoff for Maia-3 `2025-07`, MARVIN `2025-12`, Allie 2.1 `2026-08`) | Selected and SHA-256 verified ([source manifest](manifest/sources.json)) |
 | **Storage location & retention** | Raw archives in `D:\mira_data\raw\`; extracted shards and manifest bulk outputs in `D:\mira_data\`; retain compressed `.pgn.zst` archive | Confirmed by owner |
 | **Chronological month windows** | `2026-10` as reserved final `test`, `2026-09` as `validation`, `2026-08` and earlier as `train` | Confirmed by owner |
-| **Coverage screen threshold** | `>= 500` games and `>= 50` unique movers per `(speed, rating_band)` cell; sparse cells published descriptively | Proposed / Open |
-| **Max eval sample size** | Up to `5,000` games per `(speed, rating_band)` cell (1 decision/game), scaled uniformly if Phase 2 baseline cost exceeds 5 CU | Proposed / Open |
-| **Opening & forced-move cutoff** | Exclude forced 1-move positions (`num_legal_moves == 1`) from headline scoring; retain ply `0+` with opening-ply / `train_position_freq` slices (or confirm early-ply cutoff) | Proposed / Open |
-| **Headline cross-speed weighting** | Equal-weight mean of eligible primary bands within each speed pool; cross-speed headline weighting (equal-speed vs move-weighted) | Proposed / Open |
-| **Win / closeness margin vs Allie 2.1** | Win: lower 95% CI bound of `(MIRA - Allie)` Top-1 `> 0`; Close: lower 95% CI bound `> -1.0 pp` | Proposed / Open |
+| **Coverage screen threshold** | `>= 500` games and `>= 50` unique movers per `(speed, rating_band)` cell for headline inclusion; sparse cells (`Rapid 2800-3000`, `Classical 2600-2799`, `Classical 2800-3000` in `2026-10`) still scored and published descriptively with counts | Confirmed by owner (`Option A`) |
+| **Max eval sample size** | Up to `5,000` games per `(speed, rating_band)` cell (`1` decision per game), scaled down uniformly in manifest hash order only if Phase 2 baseline scoring exceeds its `5 CU` budget | Confirmed by owner (`Option A`) |
+| **Opening & forced-move cutoff** | Exclude forced 1-move positions (`num_legal_moves == 1`) from headline scoring (report forced moves separately); retain all non-forced moves from `ply 0+` in headline scoring alongside `ply` and `train_position_freq` opening/familiarity slices | Confirmed by owner (`Option A`) |
+| **Headline cross-speed weighting** | Equal-weight mean of eligible primary bands within each speed pool, then equal `1/3` weight across `blitz`, `rapid`, and `classical` for the overall headline; publish the move-weighted mean alongside it | Confirmed by owner (`Option A`) |
+| **Clock eligibility & timing denominator** | Keep all eligible `ply 0+` moves for move prediction (with explicit pre-move/missing clock flags plus a common complete-clock subset comparison alongside); score duration/timing prediction strictly on verified clock durations (`ply >= 2`, valid clock readings, and `increment == 0` or move-1 clock `== base_seconds`) | Confirmed by owner (`Option A`) |
+| **Win / closeness margin vs Allie 2.1** | Paired 10,000-draw game-clustered bootstrap 95% CI on `(MIRA - Allie 2.1)` Top-1 accuracy; **Win:** lower 95% CI bound `> 0`; **Close:** lower 95% CI bound `> -1.0 pp` (with NLL difference and CI reported beside either claim) | Confirmed by owner (`Option A`) |

@@ -1,10 +1,10 @@
 # MIRA Phase 1 Handoff
 
-Updated 2026-12-01. The October 2026 inventory is complete. Resume benchmark work at **TASK-104**, the owner review of coverage and benchmark settings. The local July and August architecture screens and their build decisions are recorded in the [experiment registry](experiments/registry.md). [Phase 1 plan](plan/feature-human-chess-benchmark-1.md) · [Draft protocol](benchmark/protocol.md)
+Updated 2026-12-01. The October 2026 inventory and **TASK-104** owner protocol sign-off are complete. Resume benchmark work at **TASK-105** (fetch/verify `2026-08` train and `2026-09` validation archives via `scripts/fetch-training-archives.ps1`, then build the chronological game-disjoint manifest and run `TASK-106`–`108`). The local July and August architecture screens and their build decisions are recorded in the [experiment registry](experiments/registry.md). [Phase 1 plan](plan/feature-human-chess-benchmark-1.md) · [Frozen protocol](benchmark/protocol.md)
 
 ## Resume implementation here
 
-The owner wants implementation to proceed. The order is **reply comparison → compact reference → test whether one think covers two moves**. Benchmark dates and win criteria still need TASK-104 owner confirmation. Development fixtures and the separate July/August pilot prefixes can exercise the code in the meantime. October stays sealed.
+The owner wants implementation to proceed. The order is **reply comparison → compact reference → test whether one think covers two moves**. **TASK-104** protocol decisions are now frozen in [`benchmark/protocol.md`](benchmark/protocol.md). Development fixtures and the separate July/August pilot prefixes can continue exercising code locally while `2026-08` and `2026-09` are ingested. October stays sealed.
 
 **First ticket after compaction: implement the trainable legal-move scorer.** The input adapter is merged in `e58ee81`. Call `encode_compact_input(record)` on either a replayed `DecisionInput` or an inputs-manifest row. It returns 64 absolute square rows, a context vector, and ordered (source, destination, promotion) triples aligned with `legal_uci`. Read the named column constants in the module. Fit any numeric scaling on training rows only and save those statistics with the model. Add the shared square encoder and endpoint projections from the reference design, mask padding before normalization, and verify that the scorer accepts one probability per legal UCI. The current repository environment supports the NumPy adapter; PyTorch is not installed there. Run `.\.venv\Scripts\python.exe -m pytest -q tests/test_compact_inputs.py` for the input contract. [Implemented adapter](src/mira/compact_inputs.py) · [Fixture tests](tests/test_compact_inputs.py)
 
@@ -39,19 +39,19 @@ These are replay-verified game counts by mover rating. A game appears in two ban
 
 Under the proposed screen of 500 games and 50 distinct movers, 12 of 15 primary cells qualify. Rapid 2800–3000 has 16 distinct movers, classical 2600–2799 has seven, and classical 2800–3000 has one. Classical 2400–2599 qualifies with 196 movers, but only 70.6% of its eligible decisions have a usable duration under the current clock rule.
 
-## TASK-104 owner decisions
+## TASK-104 owner decisions (Confirmed 2026-12-01)
 
-The archive, storage root, and retention are confirmed. The owner still needs to confirm the following benchmark settings. [Draft protocol](benchmark/protocol.md) · [Research design](plan/design-human-chess-1.md)
+All Phase 1 benchmark settings are confirmed and frozen in the [protocol](benchmark/protocol.md). [Research design](plan/design-human-chess-1.md)
 
-| Decision | Proposal or question |
+| Decision | Confirmed setting |
 |---|---|
-| Chronological windows | Reserve October 2026 for the final test, use September for validation and August or earlier for training, or run an interim chronological pilot within October. The source manifest records reported baseline cutoffs of 2025-07 for Maia-3, 2025-12 for MARVIN, and 2026-08 for Allie 2.1. |
-| Rating bands and sparse cells | Confirm the current boundaries and the proposed screen of at least 500 games and 50 distinct movers per speed and rating band. Keep descriptive counts for sparse cells. |
-| Evaluation sample | Up to 5,000 games per cell, with one decision per game. |
-| Opening and forced moves | Exclude positions with one legal move from headline scoring. Confirm retaining ply 0 onward with opening and familiarity slices or using a fixed early-ply cutoff. |
-| Clock eligibility | Confirm the current verified-duration rule and the separate timing denominator in the protocol. |
-| Headline weighting | Confirm equal weight for eligible primary bands within each speed and choose equal-speed or move-weighted aggregation across speeds. |
-| Allie 2.1 comparison | Use the lower bound of the paired 95% CI for MIRA minus Allie top-1. Proposed win is above zero and proposed close is above −1.0 percentage points. |
+| Chronological windows | `2026-10` reserved final `test`, `2026-09` `validation`, `2026-08` and earlier `train`. Source manifest records baseline cutoffs of `2025-07` (Maia-3), `2025-12` (MARVIN), and `2026-08` (Allie 2.1). |
+| Rating bands and sparse cells | Confirmed boundaries; screen of `>= 500` games and `>= 50` distinct movers per `(speed, rating_band)` cell for headline inclusion (`Option A`). Sparse cells (`Rapid 2800-3000`, `Classical 2600-2799`, `Classical 2800-3000` in Oct 2026) published descriptively with counts. |
+| Evaluation sample | Up to `5,000` games per `(speed, rating_band)` cell (`1` decision/game), scaled down uniformly only if Phase 2 baseline scoring exceeds its `5 CU` budget (`Option A`). |
+| Opening and forced moves | Exclude forced 1-move positions (`num_legal_moves == 1`) from headline scoring (report separately); retain `ply 0+` in headline alongside opening-ply and `train_position_freq` slices (`Option A`). |
+| Clock eligibility | Keep all eligible `ply 0+` moves for move prediction (with explicit pre-move/missing flags and a common complete-clock subset comparison); score timing prediction strictly on verified clock durations (`ply >= 2`, valid clock, verified increment start; `Option A`). |
+| Headline weighting | Equal-weight mean of eligible primary bands within each speed pool, then equal `1/3` weight across `blitz`, `rapid`, and `classical` for the overall headline, with the move-weighted mean published alongside (`Option A`). |
+| Allie 2.1 comparison | Paired 10,000-draw game-clustered bootstrap 95% CI for `(MIRA - Allie 2.1)` Top-1 (`Option A`): Win `> 0`, Close `> -1.0 pp` (with NLL difference and CI reported beside either claim). |
 
 ## After protocol confirmation
 

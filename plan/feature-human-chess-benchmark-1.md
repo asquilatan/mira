@@ -35,7 +35,7 @@ Phase 1 ends when SOL can turn a real archive into auditable decision records an
 
 | Task | Description | Completed | Date |
 |---|---|---|---|
-| TASK-104 | After the inventory, present speed-by-rating coverage to the owner. Agree on time windows, rating sub-bands, sample sizes, opening and forced-move treatment, clock eligibility, score weighting and the margin for a “close” result. Preserve sparse cells with counts. Add months only where the split or coverage requires them. | Open | — |
+| TASK-104 | After the inventory, present speed-by-rating coverage to the owner. Agree on time windows, rating sub-bands, sample sizes, opening and forced-move treatment, clock eligibility, score weighting and the margin for a “close” result. Preserve sparse cells with counts. Add months only where the split or coverage requires them. | [Complete](../benchmark/protocol.md) | 2026-12-01 |
 | TASK-105 | Deduplicate whole games by source ID and duplicate record before chronological splitting. Reserve disjoint training, validation and final game IDs. Sample decisions deterministically according to the frozen protocol and save source, split, seed, filters and manifest hashes. Record baseline exposure as unknown where training dates cannot be verified. | Open | — |
 | TASK-106 | Export decision ID, game ID, ply, game prefix, legal UCI moves, speed, ratings, time control and available pre-move clocks. Link labels by decision ID. For conventional increment games derive move time from the mover’s prior reading plus earned increment minus its post-move reading, only where the convention is verified. Preserve missingness and flag inconsistent readings. Compute opening familiarity using earlier training data only. | Open | — |
 
