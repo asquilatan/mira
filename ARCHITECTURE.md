@@ -2,6 +2,80 @@
 
 MIRA takes a game immediately before a human decision and returns a distribution over legal moves. In live play it samples a move and estimates a human think duration. A quick reply can reflect a familiar opening, an obvious choice or a tactical line the model already anticipated. A difficult choice can lead MIRA to reconsider. Ten to fifteen seconds is an example of human timing. GPU execution time is measured independently.
 
+## A clock-aware MIRA
+
+Consider a classical player choosing between a familiar recapture and a quiet defensive move. With 40 minutes left they might spend half an hour investigating the defense. With eight seconds left and zero increment they might recapture immediately. The board, rating and speed label can be identical. The remaining clock is observable when MIRA has to choose. The time the player will actually spend is an outcome MIRA has to predict.
+
+### The move and timing paths
+
+Blue blocks share weights across ratings and speeds. Amber marks the proposed clock specialists. Green marks the outputs used in live play. The proposed compact control already reads clock context. The specialist experiment adds only the amber path.
+
+```mermaid
+flowchart TD
+    P["Game prefix before the move"] --> B["64 square embeddings"]
+    P --> L["Enumerate all legal moves"]
+    C["Ratings, speed, base time, increment, pre-move clocks and validity flags"] --> X["Project game context"]
+    B --> E["Shared board encoder"]
+    X --> E
+    E --> H["Score legal source, destination and promotion"]
+    L --> H
+    C --> G["Clock gate estimates time pressure"]
+    E --> S["Two small heads score each legal move under hurried and ample time"]
+    L --> S
+    S --> A["Blend the two score adjustments"]
+    G --> A
+    A --> I["Initial legal move distribution"]
+    H --> I
+    I --> R{"Reconsider this position?"}
+    R -->|Yes| U["Predict likely replies and revise candidate scores"]
+    R -->|No| F["Final legal move distribution"]
+    U --> F
+    F --> M["Sample a legal move"]
+    M --> T["Timing head for the chosen move"]
+    E --> T
+    T --> D["Sample a feasible human think duration"]
+    classDef shared fill:#dbeafe,stroke:#2563eb,color:#172554
+    classDef specialist fill:#fef3c7,stroke:#b45309,color:#451a03
+    classDef output fill:#dcfce7,stroke:#15803d,color:#052e16
+    class E,H,T shared
+    class G,S,A specialist
+    class F,M,D output
+```
+
+For the specialist comparison, turn off reply correction in both arms. The full deployment diagram shows where it can run if selected later. The move head combines the ordinary legal scores and the blended adjustments before normalization. During offline timing evaluation, weight the timing distribution for each legal move by its final move probability to obtain the pre-move forecast.
+
+### Inside the shared encoder
+
+Read this diagram from top to bottom. The two bypass arrows carry the input around each transformation so the block learns a correction. The stack dimensions are the smaller proposed control.
+
+```mermaid
+flowchart TD
+    B["Piece, square coordinates and last-move flags"] --> X["64 square vectors, width 96"]
+    C["Projected game context"] --> X
+    subgraph block["Encoder block repeated 4 times with distinct weights"]
+        direction TB
+        V["Block input"] --> N["Layer normalization"]
+        N --> A["3 attention heads over all 64 squares with relative square geometry"]
+        A --> R["Add"]
+        V --> R
+        R --> Q["Layer normalization"]
+        Q --> J["Feed-forward network: 96 to 192 to 96, with GELU"]
+        J --> K["Add"]
+        R --> K
+    end
+    X --> V
+    K --> Z["After block 4: final layer normalization"]
+    Z --> H["64 contextual square vectors for move and timing heads"]
+```
+
+### A controlled test of clock specialists
+
+**First candidate.** Share the entire board encoder. Fit two small residual move heads from its cached endpoint vectors on training games. Blend their scores with a continuous weight on each position. A proposed interpretable gate uses a logistic function of log remaining seconds, log increment and a speed-specific intercept, constrained so that more time on the mover's clock cannot increase the hurried weight with other inputs fixed. Let both heads learn from every speed. A missing mover clock uses the shared policy alone. This models pressure as a continuum and lets two classical positions route differently. A familiar opening can still receive a quick timing prediction with an hour on the clock.
+
+**What earns a specialist.** Freeze one population checkpoint. Compare the two heads against the frozen base and against a single trainable residual head with the same parameter allowance, training rows, board features and clock inputs. Score on identical validation decisions within speed, mover rating and pre-move clock bands. Count net correct moves per 1,000, human-move log loss, uncertainty, games, distinct movers and missing clocks. Check the primary aggregate and single-move cost. If the clock-aware single head ties the specialists, prefer the single head. Count both specialist heads, the gate and every other shipped weight toward the 5M ceiling. This proposal has no additional CU allocation.
+
+**Thirty-minute thinks.** The current timing proposal groups every move of 128 seconds or more into a single category and decodes it using one training median. It cannot separately learn the frequency of a two-minute think and a thirty-minute think from that category. On earlier training games, first count verified long durations and distinct movers by speed and available clock. If supported, split that final category at 5, 15 and 30 minutes. Calibrate the predicted rate of reaching each threshold on held-out eligible decisions, with sample counts and uncertainty. A live duration draw must fit inside the mover's remaining time before the next increment. Timing resolution, sample sufficiency and live release margin remain open.
+
 ## From game prefix to move
 
 | Component | Inputs and outputs | Design status |
@@ -82,3 +156,32 @@ The approved first experiment is [predicting replies from the encoded board](#pr
 **Cheapest decision.** Freeze the base and compare zero memory, a decayed sum of raw played-move descriptors, and the surprise-adjusted memory with matched head capacity. On a training-only subset with chronological prefixes, cache the required base features once. Equalize prefix access in all arms and include cold-prefix reconstruction in the timing and FLOP ledger. Evaluate later, unfamiliar positions and report overall numbers too. Shuffle histories between matched players of similar rating and speed as a diagnostic. If raw history performs equally well, prefer its simpler update. If the correct history performs like shuffled history, the evidence for modeling player intent is weak.
 
 **Suggested order.** If explicit replies help but their live cost is high, try transferring their final decision correction into intuition first. If revised predictions help only on a small subset, use those cached predictions to assess the gate. The within-game memory experiment has a different dependency, since it needs prefix-by-prefix features. Forecast that work before collecting it. Compare one change at a time against the same frozen root policy. None of these proposals establishes novelty or an accuracy gain without measurement.
+
+## Six moonshot architectures
+
+These six proposals change how MIRA chooses a move. The owner supports screening ideas locally before expensive training. An early test can isolate a premise, such as whether a player's recent moves carry predictive information. A comparison against the trained compact model establishes whether the proposed architecture adds value to MIRA. The cheap reply predictor has priority for the existing 4-CU Colab comparison. [Local screening and promotion](plan/process-training-selection-5.md#optional-moonshot-prototypes)
+
+| Idea | How it would choose a move | Where it might help |
+|---|---|---|
+| **Remember a plan** | Maintain a few possible plans for each player. Update their probabilities after each observed move and mix the moves suggested by those plans on the player's next turn. | A rook lift starts an attack. After a quiet move, MIRA still sees why the player might swing the rook across. |
+| **Execute chess habits** | Short programs each select legal moves matching a habit. Weight their votes by the game context. A fallback gives every legal move a chance. | With seconds left, a familiar recapture might be the first move a human would reach for. |
+| **Imagine consequences** | Predict whether a change caused by each move will last through the opponent's turn. Score the possible consequences using preferences learned from human games. | A pawn push gains appeal if the king's new escape square is likely to stay open. |
+| **Limit what MIRA notices** | A small scout chooses a handful of relationships between pieces. A move scorer sees those clues and local piece information. | A hurried player might spot a loose rook while overlooking a distant defender. |
+| **Ask a chess question** | Choose how much weight to give questions like “Can I break the pin?” Each question scores all legal moves using the facts that answer it. | A quiet bishop move looks natural once breaking the pin becomes the focus. |
+| **Edit the opponent's plan** | Infer plausible plans from the opponent's earlier moves. For each candidate, compare its score with a relevant plan present and suppressed in the model. | A flank move may make sense if the opponent has spent several turns preparing a pawn break. |
+
+**Chess habits** offer the cheapest first check. **Plan memory** is the strongest research bet if earlier moves help predict later choices beyond the opening. **Imagining consequences** is the biggest gamble because games only show the reply to the move actually played. The [research review](plan/design-moonshot-architectures-8.md) includes the plan-memory diagram, all 18 original pitches and their tradeoffs. The [prototype plans](plan/process-training-selection-5.md#optional-moonshot-prototypes) describe what SOL could build first for each finalist.
+
+## Additional experiments worth earning compute for
+
+The owner-selected reply experiment keeps its 4 CU. These candidates have no assigned training runs. Choose among them after scoring the compact control. Rank by the size of the error each idea could repair, the evidence for its mechanism and the cost of testing it.
+
+| Candidate | What the model would learn | Cheapest informative comparison | When to drop it |
+|---|---|---|---|
+| Changed lines of attack | A quiet bishop move can uncover a rook's attack on the far side of the board. For each candidate, compute the attacks and defenses that appear or disappear when the move is made. Pool the affected piece types and their cached board vectors into one small score adjustment. This is SOL's strongest new suggestion for a cheap tactical correction. | Freeze the board encoder. Fit equal-sized heads on the same training candidates with before-move relations alone versus before-and-after differences. Score the full validation panel and its quiet discovered-attack slice. Profile branch construction and legal handling on CPU. | The static head ties it, or board updates cost as much as the explicit replies they might replace. Define geometric attacks separately from legal captures and verify castling and en passant by full board recomputation. |
+| Predict where a piece is going | A rook lift can start a plan whose purpose becomes apparent two moves later. Give the current encoder a training-only task of forecasting the future location of a tracked friendly piece. At deployment its ordinary move head reads the features that learned to anticipate that plan. | Generate labels by replaying training prefixes forward through the mover's next two turns. Use the piece moved on the target turn as the supervised row, track its identity through promotion or capture, and mask truncated futures. Predict from each source square before the move. Compare against an equally sized training head predicting only the immediate destination, on identical rows. | The auxiliary predicts future squares but fails to improve current human-move prediction. Check quiet middlegame moves, openings and the full panel. Record label-generation and training cost. |
+| Let similar moves compete as a family | Two rook recaptures share a destination and a purpose. First assign probability to *recapturing on that square*, then split it between the rooks. For quiet alternatives, grouping by the moving piece may work better. A small context gate blends two exact legal distributions, one grouped by destination and one by source. | Reuse the endpoint representations. Learn each group's score by pooling its members, then normalize within each group. Compare with an equal-sized flat scorer on the same legal lists. Include promotions as distinct members. Count errors where the base chose the right source or destination but the wrong move. | Little recoverable error lies within either grouping, or the grouped head gains only on the easiest moves and fails the aggregate selection rule. |
+| Learn which clues players at different ratings notice | In a position reached by both rating groups, one group might often play an immediate recapture and the other an in-between check. Learn a small rating-conditioned adjustment to shared move scores from the difference in observed choices at comparable positions. | On training games only, count recurring positions with matching rights, turn, legal lists, speed and comparable clocks across rating bands. Split counts by game and player to check whether the direction of the difference repeats. Only then fit a low-rank adjustment against the ordinary rating-conditioned head. Evaluate unseen positions and post-opening decisions separately. | Too few independent cross-band positions survive beyond openings, or the gain disappears on new positions. Differences are predictive associations and may also reflect who reached each position. |
+| Predict the opponent's threat if the mover wastes a turn | A quiet move like giving the king an escape square makes sense if MIRA can see the back-rank threat it prevents. Add a small head that marks threatened squares on the current board. Let each candidate read the threat features its move changes. | On training positions outside check, use a hypothetical pass with en passant rights cleared, then enumerate immediate legal opponent checks and captures as auxiliary targets. Compare with ordinary attack-map supervision and an equal-sized head. At inference predict the map from the parent board. Test especially quiet moves preventing checks as well as the whole panel. | The predicted map merely restates attacks already encoded, or its apparent benefit requires feeding the historical next reply. A pass is an analytical probe and never enters the played move list. |
+
+**How large could a win be?** Use validation predictions to count the available mistakes before fitting a head. For a ranker allowed only to swap the top two, the absolute top-1 ceiling on improvement is the weighted fraction of positions where the human move ranks second and the ranker is allowed to act. If it acts on 20% of decisions and the human move ranks second on 15% of those, the ceiling is 3 percentage points. Those numbers illustrate the calculation. Real gain subtracts correct first choices that the new head spoils. For full-distribution changes also measure paired human-move log loss. Compare net extra correct moves per 1,000 decisions with the measured gap to Allie on the same IDs. Report intervals, training and inference FLOPs, single-move latency and cumulative CU before allocating further work.

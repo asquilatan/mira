@@ -1,7 +1,8 @@
 ---
 goal: Train, compare and freeze MIRA
-version: 2
+version: 2.1
 date_created: 2026-12-01
+last_updated: 2026-12-01
 owner: SOL
 status: Planned
 tags: [training, validation, personalization]
@@ -99,6 +100,23 @@ Freeze the population model and style descriptor. Cache each support position’
 After reporting the approved cheap reply comparison, use its measured gain, cost and cache coverage to decide whether a follow-up is worth proposing. The architecture document specifies three alternatives, their controls and their failure criteria. They have no separate training allocation. Keep the original comparison intact for attribution. [Follow-up hypotheses for SOL](../ARCHITECTURE.md#follow-up-hypotheses-for-sol)
 
 - **ALT-501**: If the owner selects the cheaper control after an inconclusive architecture experiment, preserve that result and its interval. Continue only work covered by the remaining allocation.
+
+### Optional moonshot prototypes
+
+**Local screening before the main run.** The owner authorized short tests on the local GPU. A fixed-habit scorer can run as soon as earlier games are available. A test of recent move patterns can screen whether game history carries a signal. Testing persistent plan states against compact MIRA needs a trained reference and complete game prefixes. For each local comparison fix the input sample, chronological game split, control, diagnostic, primary measure and run limit before examining outcomes. Keep every result, including failures. Record input hashes, architecture and run settings, preparation time, compute estimates and hardware. Verify that any cached data remaining for later training follow the eventual frozen split. If an exploratory sample overlaps an intended evaluation set, exclude its games from that evaluation.
+
+**Promotion into training.** Treat screening games as development data. Replicate a promising comparison on independent earlier games and compare to the trained compact reference at matched work. Use the registered validation panel to select the release. A frozen-feature screen can miss gains that require training the entire model together; record such results as unresolved when the proxy lacks that capability. Estimate full cost including data preparation and reconstructing an uncached game. Record the selected comparison, decision rule and cost ceiling in `experiments/registry.md` before fitting the paid comparison. TASK-504 retains the existing architecture allocation. A paid change to that priority needs an agreed reallocation inside the 40 planned CU. Phase 6 can proceed directly from TASK-506.
+
+| Candidate | Smallest useful build for SOL | Comparison and decision |
+|---|---|---|
+| Chess habits | On local CPU, replay a bounded training sample. Cache one legal-move mask per fixed program, starting with recaptures and moves that create a king escape square. Fit context-dependent votes with a positive fallback for every legal move. | Compare against a flat scorer given the same context and composed masks. Stop if the programs seldom distinguish the played move or the flat scorer matches them. |
+| Plan memory | From contiguous training games, cache square features in move order. Fit an eight-state filter per side sharing model weights across players. Score each target before updating its player's state. | Compare persistent states with freshly drawn states and a similar-sized ordinary memory. Reset the state partway through later validation games. Advance only if persistence improves predictions, especially on unfamiliar middlegames, at affordable prefix-replay cost. |
+| Imagine consequences | Label changes to the mover king's escape-square count immediately after the played move and after the observed reply. Fit a small transition table on supported training examples. Use a shared fallback for unsupported candidates and record their frequency. | Compare immediate effects alone with predicted later effects on the same legal moves. Shuffle later labels within comparable states. Stop if coverage is thin or the real sequence predicts no better than the controls. |
+| Selective scout | Build a lightweight scorer over all legal moves. Give its correction head local piece features and a fixed number of piece relationships selected by the scout. Keep full-board embeddings out of that head. | Compare learned, fixed and shuffled relationships, then a dense scorer at comparable total computation. Stop if shuffling preserves the gain or the dense scorer ties. Report decisions under clock pressure separately. |
+| Chess questions | Cache which legal moves break a pin or contest an open file. For each question use only its matching facts to score the legal moves, then mix the distributions. | Compare with an equally sized flat scorer using every fact. Swap the question answers and check for a corresponding change on relevant moves. Retain only if the real questions improve whole-panel prediction. |
+| Opponent-plan editing | First test whether an opponent's actual move history adds information over shuffled histories matched on rating, speed and game stage. Only if it does, fit motif probabilities and compare candidate scores before and after removing one relevant motif. | Compare with an ordinary scorer that reads identical motif probabilities and with removal of an unrelated, similarly probable motif. Stop if either control explains the gain. |
+
+Fit on training games and use only pre-move information at prediction time. Compare models on identical validation decisions. Record net correct guesses per 1,000, probability assigned to the played move, paired uncertainty, full deployed parameters, training and inference FLOPs, single-move latency, elapsed time and actual CU in the existing selection report and ledger. Keep an inconclusive result visible. Only a selected, frozen model reaches final scoring. [Architecture summary](../ARCHITECTURE.md#six-moonshot-architectures) · [Moonshot research review](design-moonshot-architectures-8.md)
 
 ## 4. Dependencies
 
