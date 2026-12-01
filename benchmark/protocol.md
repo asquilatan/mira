@@ -43,7 +43,7 @@ This protocol specifies the deterministic data rules, pre-move isolation contrac
 |---|---|---|
 | **First archive** | `lichess_db_standard_rated_2026-10.pgn.zst` (October 2026 Lichess standard rated games; ~31 GB, 95,395,628 games; post-cutoff for Maia-3 `2025-07`, MARVIN `2025-12`, Allie 2.1 `2026-08`) | Selected and SHA-256 verified ([source manifest](manifest/sources.json)) |
 | **Storage location & retention** | Raw archives in `D:\mira_data\raw\`; extracted shards and manifest bulk outputs in `D:\mira_data\`; retain compressed `.pgn.zst` archive | Confirmed by owner |
-| **Chronological month windows** | `2026-10` as reserved final `test`, `2026-09` as `validation`, `2026-08` and earlier as `train` (or adjust after inventory) | Open |
+| **Chronological month windows** | `2026-10` as reserved final `test`, `2026-09` as `validation`, `2026-08` and earlier as `train` | Confirmed by owner |
 | **Coverage screen threshold** | `>= 500` games and `>= 50` unique movers per `(speed, rating_band)` cell; sparse cells published descriptively | Proposed / Open |
 | **Max eval sample size** | Up to `5,000` games per `(speed, rating_band)` cell (1 decision/game), scaled uniformly if Phase 2 baseline cost exceeds 5 CU | Proposed / Open |
 | **Opening & forced-move cutoff** | Exclude forced 1-move positions (`num_legal_moves == 1`) from headline scoring; retain ply `0+` with opening-ply / `train_position_freq` slices (or confirm early-ply cutoff) | Proposed / Open |
