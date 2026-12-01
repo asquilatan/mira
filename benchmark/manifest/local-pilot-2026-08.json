@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "archive_month": "2026-08",
+  "purpose": "Exploratory local development and hardware throughput pilot only.",
+  "allowed_use": "Local development measurements only. Exclude from all final evaluations and comparisons with named baselines.",
+  "local_pgn": "data/pilot-2026-08.pgn",
+  "local_compressed_prefix": "data/pilot-2026-08.pgn.zst",
+  "http_status": 206,
+  "request_range": "bytes=0-4194303",
+  "acquisition_wall_seconds": 3.4614272,
+  "compressed_prefix_bytes": 4194304,
+  "source_url": "https://database.lichess.org/standard/lichess_db_standard_rated_2026-08.pgn.zst",
+  "http_content_range": "bytes 0-4194303/30145862359",
+  "http_last_modified": "Thu, 10 Sep 2026 10:13:17 GMT",
+  "http_etag": "6aa282bd-704d55ad7",
+  "compressed_prefix_sha256": "83e32dd56b715a2f6ca448e8df41102ec32e028a56c96f3d0487048cff5ec273",
+  "pgn_sha256": "e1f9c9cdbe1b3a056862ff43ad594bd7a4d70be0e5bded9a9a46cecaf21847ad",
+  "pgn_bytes": 30275826,
+  "extraction": "Read the compressed prefix with python-zstandard ZstdDecompressor().stream_reader(BytesIO(prefix)).read(), then discard bytes beginning at the final [Event tag line.",
+  "game_count": 12710,
+  "utc_dates": {
+    "2026.08.01": 12710
+  },
+  "rated_event_tags": 12671,
+  "other_event_tags": 39,
+  "speed_event_tags": {
+    "Bullet": 5798,
+    "Blitz": 4946,
+    "Rapid": 1835,
+    "Classical": 84,
+    "UltraBullet": 41,
+    "Correspondence": 6
+  }
+}
