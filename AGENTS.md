@@ -14,6 +14,7 @@ MIRA chooses a move and estimates how long a comparable human would spend on tha
 
 - Astra owns research, benchmark design, architecture proposals and planning documents. Keep Astra's contributions to prose.
 - SOL owns code, data preparation, training, evaluation and implementation tests when implementation is requested.
+- Commit each verified experiment atomically with its reproduction code and result. Stage explicit paths. When several agents share the checkout, commit only the paths owned by that agent. Keep shared decision notes and the compute ledger in a separate synthesis commit.
 
 ## Research discipline
 
