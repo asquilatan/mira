@@ -23,3 +23,27 @@ Use this page to find out which results change what SOL should build. The primar
 | Clock specialists | Do separate hurried and ample-time move scores add anything beyond one small scorer that already knows the clock? | Look for a paired gain within comparable speeds and clock conditions. Check support under time pressure, the primary panel and measured cost before advancing. |
 
 The experiment scripts and result records specify sampling, clocks, tie handling, controls and uncertainty for each comparison. A local win can earn an independent replication. Uncertain results keep their status even when an individual rating band looks promising.
+
+### August results and build decisions
+
+| Tested change | Outcome on the development sample | What SOL should implement |
+|---|---|---|
+| Train on 80% primary and 20% lower-rated moves | Both arms trained on 1,815 examples, sharing 1,452. Among 987 primary decisions, mixed training changed top-choice accuracy by −0.61 percentage points (95% interval −1.41 to +0.05). Across all twelve lower-rating speed/band cells, equally weighted, the mixed model assigned more probability to the played move: log loss fell by 0.0213 nats (0.0083 to 0.0320). Lower-band top-choice accuracy was inconclusive. | **Retain lower-rating data and the matched mixture comparison.** A benefit for lower-rated players alone cannot select the primary checkpoint. The July replication below repeats this comparison with settings fixed. [Transfer result](../reports/local-rating-transfer.json) |
+| Choose a destination before choosing the move | With the same 15 weights per model, the direct scorer got 21.46% correct and the destination-first model got 16.46% on 3,536 decisions from 66 games. The destination model lost 5.01 percentage points (95% interval −6.19 to −3.88). It lost in both primary and secondary groups. | **Use direct legal-move scoring. Drop this destination-first head from the training shortlist.** This screen tested a fixed grouping with a small learner; it leaves learned groupings open. [Destination result](../reports/local-destination-family.json) |
+| Two clock specialists with fixed pressure weights | Both models saw rating, clocks, increment and the pressure weight and had 1,056 parameters. Specialists lost 0.18 percentage points on 555 primary decisions (95% interval −1.90 to +1.46) and 1.32 points on 3,801 lower-rated decisions (−1.99 to −0.66). Only four primary decisions had under 15 seconds left. | **Build one clock-aware scorer. Defer this specialist design.** The screen provides little evidence about severe time trouble or long classical thinks; revisit only with enough such games. [Clock result](../reports/local-clock-specialists.json) |
+
+These screens use small models with distinct cohorts. Compare each candidate to its own matched reference. The August transfer panel contained no primary classical decisions and just two at 2800–3000. Zero or sparse counts are reported in the individual result files.
+
+### July replication and the training choice
+
+We repeated the entire transfer experiment on a separate July 1 archive prefix after observing August. We refit both models on the earlier part of July's sample and evaluated on later-starting July games. The learner, seed, replacement schedule, split rule and metrics stayed fixed. Each model trained on 2,365 examples. All twelve lower-rating speed/band cells appeared again, although the under-1000 classical cell contained only two decisions from one game.
+
+| Mixed training compared with high-only | August screen | July replication |
+|---|---:|---:|
+| Lower-rated human-move log loss, reduction in nats | +0.0213 | +0.0129 |
+| Lower-rated top-choice accuracy, percentage-point change | −0.17 | −0.84 |
+| Primary top-choice accuracy, percentage-point change | −0.61 | −0.08 |
+
+Positive log-loss reductions mean the model gave the moves people played higher probability on average. The July 95% interval for the reduction was +0.0075 to +0.0196. Yet the July interval for lower-rated top-choice accuracy was −2.23 to −0.09 percentage points. Lower groups receive equal weight by speed and rating here, so sparse cells can influence the summary. Both screens used one training seed. [July input manifest](../benchmark/manifest/local-replication-2026-07.json) · [July results and counts](../reports/local-rating-transfer-replication.json)
+
+**Decision.** Implement the all-rating data path and keep one high-only and one 80/20 short arm in the proposed compact-model pilot. Promote one checkpoint using the owner's primary selection rule. The repeated evidence favors mixed training for assigning probabilities below 2000; it supplies no evidence of a top-choice win in the primary population. Neither result calls for a separate full model per rating.

@@ -17,6 +17,8 @@ MIRA's primary target is the move a **human** will play in a rated Lichess blitz
 
 ## How we choose moonshots before expensive training
 
+The [experiment registry](experiments/registry.md) tracks the evidence for each tested idea, what SOL should build next, and what would justify reopening a deferred idea. The local screens now include lower-rated movers alongside the 2000–3000 primary population.
+
 **First local result.** On August development games, the tested habit mixture tied the simpler scorer on correct guesses and assigned worse probabilities to human moves. Giving extra weight to more recent choices in a player's history also produced no clear gain. Neither prototype earned a full training run. Both used the local machine and 0 Colab CU. [Results, limitations and exact commands](reports/local-architecture-screen.md)
 
 **A few minutes can test a premise.** For chess habits, the question is whether programs such as “recapture” distinguish human choices better than an ordinary scorer given exactly the same facts. For plan memory, the question is whether knowing the earlier moves helps predict a continuation after a quiet move. If shuffling or removing the relevant information leaves the advantage intact, there is little evidence for the proposed mechanism. A small experiment can also establish that a feature takes too long to reconstruct during play.

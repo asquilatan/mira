@@ -12,3 +12,9 @@ date,session,device,work,wall_seconds,cpu_seconds,estimated_fit_flops,colab_cu,a
 2026-12-01,history-first,local CPU,fit both heads then reporting failed,,,1422141120,0,logit and gradient arithmetic only
 2026-12-01,history-second,local CPU,fit both heads then reporting failed,,,1422141120,0,logit and gradient arithmetic only
 2026-12-01,history-definitive,local CPU,fit both heads and evaluate,30.20,29.875,1422141120,0,logit and gradient arithmetic only
+2026-12-01,transfer-august,local CPU,matched high-only and mixed training plus validation,48.32,47.125,677040000,0,padded logit and gradient arithmetic for both fits; evaluation separately in JSON
+2026-12-01,destination-august-initial,local CPU,flat and destination-first fit and checks,25.89,,4136160000,0,source arithmetic estimate for both fits
+2026-12-01,destination-august-definitive,local CPU,repeat same comparison with additional equivalence check,19.37,,4136160000,0,source arithmetic estimate for both fits
+2026-12-01,clock-august,local CPU,shared and specialist scorers plus validation,81.81,80.83,94107187200,0,padded matrix work for both fits using training estimate of 3x forward; gate and preprocessing excluded
+2026-12-01,july-prefix,local CPU,range request and PGN extraction,3.79,,,0,includes 2.72 seconds for download
+2026-12-01,transfer-july-replication,local CPU,repeat matched transfer comparison on independent July games,41.32,41.016,845678400,0,padded logit and gradient arithmetic for both fits; evaluation separately in JSON
