@@ -1,0 +1,1637 @@
+{
+  "purpose": "Exploratory local support census. The archive prefixes are excluded from final evaluation.",
+  "reproduce": "python experiments/clock_support.py",
+  "method": {
+    "eligibility": "Rated standard completed blitz, rapid and classical games passing the header screen, with neither player provisional. Dedupe across both samples by game ID and record fingerprint.",
+    "decisions": "Replay every mainline ply and count positions with at least two legal moves. Tier is the mover's rating in the game's speed pool.",
+    "movers": "Distinct case-folded Lichess account handles. An account can appear in multiple tiers or speeds.",
+    "prior_clock_cohorts": "Use recorded clocks from ply-2 (mover) and ply-1 (opponent). Unclocked opening decisions contribute to nonforced totals. Under 15 seconds requires a positive clock.",
+    "verified_duration_cohorts": "Use the shared duration verifier. Duration must be at least 1800 seconds and at most the mover's prior clock. The both-clocks cohort also requires the opponent's prior clock to be at least 1800 seconds."
+  },
+  "archives": [
+    {
+      "archive_month": "2026-07",
+      "manifest": "benchmark/manifest/local-replication-2026-07.json",
+      "pgn": "data/pilot-2026-07.pgn",
+      "pgn_bytes": 29883178,
+      "pgn_sha256": "22801af091c4cce99f67da5c16536ad75efc4a1ac9bbce20b60c254b741f97d3",
+      "source_url": "https://database.lichess.org/standard/lichess_db_standard_rated_2026-07.pgn.zst",
+      "http_content_range": "bytes 0-4194303/29051046504",
+      "compressed_prefix_bytes": 4194304,
+      "compressed_prefix_sha256": "ccefea0ca9bd459ed6005ec2f2db19bac4d0da68f1020d271d19e979f54384b6",
+      "utc_dates": {
+        "2026.07.01": 12793
+      },
+      "screening": {
+        "games_replayed": 7988,
+        "invalid_or_incomplete_game": 21,
+        "known_bot": 58,
+        "non_target_speed_bullet": 4637,
+        "non_target_speed_correspondence": 7,
+        "non_target_speed_ultrabullet": 53,
+        "records_scanned": 12793,
+        "unrated": 29
+      },
+      "cohorts": {
+        "all": {
+          "all": {
+            "nonforced": {
+              "games": 7988,
+              "movers": 11714,
+              "decisions": 532096
+            },
+            "prior_mover_clock_under_15s": {
+              "games": 1853,
+              "movers": 2144,
+              "decisions": 17988
+            },
+            "prior_mover_clock_at_least_30m": {
+              "games": 50,
+              "movers": 97,
+              "decisions": 504
+            },
+            "both_prior_clocks_at_least_30m": {
+              "games": 49,
+              "movers": 56,
+              "decisions": 379
+            },
+            "verified_at_least_30m_with_feasible_mover_clock": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "verified_at_least_30m_with_both_prior_clocks_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            }
+          },
+          "blitz": {
+            "nonforced": {
+              "games": 5947,
+              "movers": 8292,
+              "decisions": 404385
+            },
+            "prior_mover_clock_under_15s": {
+              "games": 1730,
+              "movers": 2015,
+              "decisions": 17334
+            },
+            "prior_mover_clock_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "both_prior_clocks_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "verified_at_least_30m_with_feasible_mover_clock": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "verified_at_least_30m_with_both_prior_clocks_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            }
+          },
+          "rapid": {
+            "nonforced": {
+              "games": 1977,
+              "movers": 3311,
+              "decisions": 123535
+            },
+            "prior_mover_clock_under_15s": {
+              "games": 122,
+              "movers": 128,
+              "decisions": 637
+            },
+            "prior_mover_clock_at_least_30m": {
+              "games": 1,
+              "movers": 1,
+              "decisions": 3
+            },
+            "both_prior_clocks_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "verified_at_least_30m_with_feasible_mover_clock": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "verified_at_least_30m_with_both_prior_clocks_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            }
+          },
+          "classical": {
+            "nonforced": {
+              "games": 64,
+              "movers": 124,
+              "decisions": 4176
+            },
+            "prior_mover_clock_under_15s": {
+              "games": 1,
+              "movers": 1,
+              "decisions": 17
+            },
+            "prior_mover_clock_at_least_30m": {
+              "games": 49,
+              "movers": 96,
+              "decisions": 501
+            },
+            "both_prior_clocks_at_least_30m": {
+              "games": 49,
+              "movers": 56,
+              "decisions": 379
+            },
+            "verified_at_least_30m_with_feasible_mover_clock": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "verified_at_least_30m_with_both_prior_clocks_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            }
+          }
+        },
+        "primary": {
+          "all": {
+            "nonforced": {
+              "games": 1100,
+              "movers": 1333,
+              "decisions": 72287
+            },
+            "prior_mover_clock_under_15s": {
+              "games": 351,
+              "movers": 425,
+              "decisions": 4781
+            },
+            "prior_mover_clock_at_least_30m": {
+              "games": 2,
+              "movers": 3,
+              "decisions": 3
+            },
+            "both_prior_clocks_at_least_30m": {
+              "games": 2,
+              "movers": 2,
+              "decisions": 2
+            },
+            "verified_at_least_30m_with_feasible_mover_clock": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "verified_at_least_30m_with_both_prior_clocks_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            }
+          },
+          "blitz": {
+            "nonforced": {
+              "games": 965,
+              "movers": 1139,
+              "decisions": 64536
+            },
+            "prior_mover_clock_under_15s": {
+              "games": 338,
+              "movers": 411,
+              "decisions": 4665
+            },
+            "prior_mover_clock_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "both_prior_clocks_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "verified_at_least_30m_with_feasible_mover_clock": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "verified_at_least_30m_with_both_prior_clocks_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            }
+          },
+          "rapid": {
+            "nonforced": {
+              "games": 132,
+              "movers": 189,
+              "decisions": 7498
+            },
+            "prior_mover_clock_under_15s": {
+              "games": 13,
+              "movers": 14,
+              "decisions": 116
+            },
+            "prior_mover_clock_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "both_prior_clocks_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "verified_at_least_30m_with_feasible_mover_clock": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "verified_at_least_30m_with_both_prior_clocks_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            }
+          },
+          "classical": {
+            "nonforced": {
+              "games": 3,
+              "movers": 5,
+              "decisions": 253
+            },
+            "prior_mover_clock_under_15s": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "prior_mover_clock_at_least_30m": {
+              "games": 2,
+              "movers": 3,
+              "decisions": 3
+            },
+            "both_prior_clocks_at_least_30m": {
+              "games": 2,
+              "movers": 2,
+              "decisions": 2
+            },
+            "verified_at_least_30m_with_feasible_mover_clock": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "verified_at_least_30m_with_both_prior_clocks_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            }
+          }
+        },
+        "secondary": {
+          "all": {
+            "nonforced": {
+              "games": 7185,
+              "movers": 10395,
+              "decisions": 459809
+            },
+            "prior_mover_clock_under_15s": {
+              "games": 1528,
+              "movers": 1722,
+              "decisions": 13207
+            },
+            "prior_mover_clock_at_least_30m": {
+              "games": 49,
+              "movers": 94,
+              "decisions": 501
+            },
+            "both_prior_clocks_at_least_30m": {
+              "games": 47,
+              "movers": 54,
+              "decisions": 377
+            },
+            "verified_at_least_30m_with_feasible_mover_clock": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "verified_at_least_30m_with_both_prior_clocks_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            }
+          },
+          "blitz": {
+            "nonforced": {
+              "games": 5222,
+              "movers": 7167,
+              "decisions": 339849
+            },
+            "prior_mover_clock_under_15s": {
+              "games": 1418,
+              "movers": 1607,
+              "decisions": 12669
+            },
+            "prior_mover_clock_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "both_prior_clocks_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "verified_at_least_30m_with_feasible_mover_clock": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "verified_at_least_30m_with_both_prior_clocks_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            }
+          },
+          "rapid": {
+            "nonforced": {
+              "games": 1901,
+              "movers": 3122,
+              "decisions": 116037
+            },
+            "prior_mover_clock_under_15s": {
+              "games": 109,
+              "movers": 114,
+              "decisions": 521
+            },
+            "prior_mover_clock_at_least_30m": {
+              "games": 1,
+              "movers": 1,
+              "decisions": 3
+            },
+            "both_prior_clocks_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "verified_at_least_30m_with_feasible_mover_clock": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "verified_at_least_30m_with_both_prior_clocks_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            }
+          },
+          "classical": {
+            "nonforced": {
+              "games": 62,
+              "movers": 119,
+              "decisions": 3923
+            },
+            "prior_mover_clock_under_15s": {
+              "games": 1,
+              "movers": 1,
+              "decisions": 17
+            },
+            "prior_mover_clock_at_least_30m": {
+              "games": 48,
+              "movers": 93,
+              "decisions": 498
+            },
+            "both_prior_clocks_at_least_30m": {
+              "games": 47,
+              "movers": 54,
+              "decisions": 377
+            },
+            "verified_at_least_30m_with_feasible_mover_clock": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "verified_at_least_30m_with_both_prior_clocks_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            }
+          }
+        },
+        "overflow": {
+          "all": {
+            "nonforced": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "prior_mover_clock_under_15s": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "prior_mover_clock_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "both_prior_clocks_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "verified_at_least_30m_with_feasible_mover_clock": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "verified_at_least_30m_with_both_prior_clocks_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            }
+          },
+          "blitz": {
+            "nonforced": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "prior_mover_clock_under_15s": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "prior_mover_clock_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "both_prior_clocks_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "verified_at_least_30m_with_feasible_mover_clock": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "verified_at_least_30m_with_both_prior_clocks_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            }
+          },
+          "rapid": {
+            "nonforced": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "prior_mover_clock_under_15s": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "prior_mover_clock_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "both_prior_clocks_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "verified_at_least_30m_with_feasible_mover_clock": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "verified_at_least_30m_with_both_prior_clocks_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            }
+          },
+          "classical": {
+            "nonforced": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "prior_mover_clock_under_15s": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "prior_mover_clock_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "both_prior_clocks_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "verified_at_least_30m_with_feasible_mover_clock": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "verified_at_least_30m_with_both_prior_clocks_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "archive_month": "2026-08",
+      "manifest": "benchmark/manifest/local-pilot-2026-08.json",
+      "pgn": "data/pilot-2026-08.pgn",
+      "pgn_bytes": 30275826,
+      "pgn_sha256": "e1f9c9cdbe1b3a056862ff43ad594bd7a4d70be0e5bded9a9a46cecaf21847ad",
+      "source_url": "https://database.lichess.org/standard/lichess_db_standard_rated_2026-08.pgn.zst",
+      "http_content_range": "bytes 0-4194303/30145862359",
+      "compressed_prefix_bytes": 4194304,
+      "compressed_prefix_sha256": "83e32dd56b715a2f6ca448e8df41102ec32e028a56c96f3d0487048cff5ec273",
+      "utc_dates": {
+        "2026.08.01": 12710
+      },
+      "screening": {
+        "games_replayed": 6781,
+        "invalid_or_incomplete_game": 15,
+        "known_bot": 38,
+        "non_target_speed_bullet": 5790,
+        "non_target_speed_correspondence": 6,
+        "non_target_speed_ultrabullet": 41,
+        "records_scanned": 12710,
+        "unrated": 39
+      },
+      "cohorts": {
+        "all": {
+          "all": {
+            "nonforced": {
+              "games": 6781,
+              "movers": 10773,
+              "decisions": 452122
+            },
+            "prior_mover_clock_under_15s": {
+              "games": 1589,
+              "movers": 1890,
+              "decisions": 15561
+            },
+            "prior_mover_clock_at_least_30m": {
+              "games": 52,
+              "movers": 96,
+              "decisions": 612
+            },
+            "both_prior_clocks_at_least_30m": {
+              "games": 51,
+              "movers": 63,
+              "decisions": 541
+            },
+            "verified_at_least_30m_with_feasible_mover_clock": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "verified_at_least_30m_with_both_prior_clocks_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            }
+          },
+          "blitz": {
+            "nonforced": {
+              "games": 4891,
+              "movers": 7466,
+              "decisions": 331772
+            },
+            "prior_mover_clock_under_15s": {
+              "games": 1464,
+              "movers": 1755,
+              "decisions": 14748
+            },
+            "prior_mover_clock_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "both_prior_clocks_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "verified_at_least_30m_with_feasible_mover_clock": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "verified_at_least_30m_with_both_prior_clocks_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            }
+          },
+          "rapid": {
+            "nonforced": {
+              "games": 1814,
+              "movers": 3177,
+              "decisions": 115635
+            },
+            "prior_mover_clock_under_15s": {
+              "games": 121,
+              "movers": 130,
+              "decisions": 769
+            },
+            "prior_mover_clock_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "both_prior_clocks_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "verified_at_least_30m_with_feasible_mover_clock": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "verified_at_least_30m_with_both_prior_clocks_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            }
+          },
+          "classical": {
+            "nonforced": {
+              "games": 76,
+              "movers": 141,
+              "decisions": 4715
+            },
+            "prior_mover_clock_under_15s": {
+              "games": 4,
+              "movers": 5,
+              "decisions": 44
+            },
+            "prior_mover_clock_at_least_30m": {
+              "games": 52,
+              "movers": 96,
+              "decisions": 612
+            },
+            "both_prior_clocks_at_least_30m": {
+              "games": 51,
+              "movers": 63,
+              "decisions": 541
+            },
+            "verified_at_least_30m_with_feasible_mover_clock": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "verified_at_least_30m_with_both_prior_clocks_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            }
+          }
+        },
+        "primary": {
+          "all": {
+            "nonforced": {
+              "games": 878,
+              "movers": 1164,
+              "decisions": 57250
+            },
+            "prior_mover_clock_under_15s": {
+              "games": 260,
+              "movers": 333,
+              "decisions": 3534
+            },
+            "prior_mover_clock_at_least_30m": {
+              "games": 2,
+              "movers": 3,
+              "decisions": 56
+            },
+            "both_prior_clocks_at_least_30m": {
+              "games": 2,
+              "movers": 3,
+              "decisions": 56
+            },
+            "verified_at_least_30m_with_feasible_mover_clock": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "verified_at_least_30m_with_both_prior_clocks_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            }
+          },
+          "blitz": {
+            "nonforced": {
+              "games": 741,
+              "movers": 962,
+              "decisions": 49404
+            },
+            "prior_mover_clock_under_15s": {
+              "games": 249,
+              "movers": 320,
+              "decisions": 3371
+            },
+            "prior_mover_clock_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "both_prior_clocks_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "verified_at_least_30m_with_feasible_mover_clock": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "verified_at_least_30m_with_both_prior_clocks_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            }
+          },
+          "rapid": {
+            "nonforced": {
+              "games": 134,
+              "movers": 198,
+              "decisions": 7665
+            },
+            "prior_mover_clock_under_15s": {
+              "games": 10,
+              "movers": 12,
+              "decisions": 153
+            },
+            "prior_mover_clock_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "both_prior_clocks_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "verified_at_least_30m_with_feasible_mover_clock": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "verified_at_least_30m_with_both_prior_clocks_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            }
+          },
+          "classical": {
+            "nonforced": {
+              "games": 3,
+              "movers": 4,
+              "decisions": 181
+            },
+            "prior_mover_clock_under_15s": {
+              "games": 1,
+              "movers": 1,
+              "decisions": 10
+            },
+            "prior_mover_clock_at_least_30m": {
+              "games": 2,
+              "movers": 3,
+              "decisions": 56
+            },
+            "both_prior_clocks_at_least_30m": {
+              "games": 2,
+              "movers": 3,
+              "decisions": 56
+            },
+            "verified_at_least_30m_with_feasible_mover_clock": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "verified_at_least_30m_with_both_prior_clocks_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            }
+          }
+        },
+        "secondary": {
+          "all": {
+            "nonforced": {
+              "games": 6144,
+              "movers": 9615,
+              "decisions": 394872
+            },
+            "prior_mover_clock_under_15s": {
+              "games": 1343,
+              "movers": 1557,
+              "decisions": 12027
+            },
+            "prior_mover_clock_at_least_30m": {
+              "games": 51,
+              "movers": 93,
+              "decisions": 556
+            },
+            "both_prior_clocks_at_least_30m": {
+              "games": 49,
+              "movers": 60,
+              "decisions": 485
+            },
+            "verified_at_least_30m_with_feasible_mover_clock": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "verified_at_least_30m_with_both_prior_clocks_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            }
+          },
+          "blitz": {
+            "nonforced": {
+              "games": 4336,
+              "movers": 6510,
+              "decisions": 282368
+            },
+            "prior_mover_clock_under_15s": {
+              "games": 1229,
+              "movers": 1435,
+              "decisions": 11377
+            },
+            "prior_mover_clock_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "both_prior_clocks_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "verified_at_least_30m_with_feasible_mover_clock": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "verified_at_least_30m_with_both_prior_clocks_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            }
+          },
+          "rapid": {
+            "nonforced": {
+              "games": 1733,
+              "movers": 2979,
+              "decisions": 107970
+            },
+            "prior_mover_clock_under_15s": {
+              "games": 111,
+              "movers": 118,
+              "decisions": 616
+            },
+            "prior_mover_clock_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "both_prior_clocks_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "verified_at_least_30m_with_feasible_mover_clock": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "verified_at_least_30m_with_both_prior_clocks_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            }
+          },
+          "classical": {
+            "nonforced": {
+              "games": 75,
+              "movers": 137,
+              "decisions": 4534
+            },
+            "prior_mover_clock_under_15s": {
+              "games": 3,
+              "movers": 4,
+              "decisions": 34
+            },
+            "prior_mover_clock_at_least_30m": {
+              "games": 51,
+              "movers": 93,
+              "decisions": 556
+            },
+            "both_prior_clocks_at_least_30m": {
+              "games": 49,
+              "movers": 60,
+              "decisions": 485
+            },
+            "verified_at_least_30m_with_feasible_mover_clock": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "verified_at_least_30m_with_both_prior_clocks_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            }
+          }
+        },
+        "overflow": {
+          "all": {
+            "nonforced": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "prior_mover_clock_under_15s": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "prior_mover_clock_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "both_prior_clocks_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "verified_at_least_30m_with_feasible_mover_clock": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "verified_at_least_30m_with_both_prior_clocks_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            }
+          },
+          "blitz": {
+            "nonforced": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "prior_mover_clock_under_15s": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "prior_mover_clock_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "both_prior_clocks_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "verified_at_least_30m_with_feasible_mover_clock": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "verified_at_least_30m_with_both_prior_clocks_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            }
+          },
+          "rapid": {
+            "nonforced": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "prior_mover_clock_under_15s": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "prior_mover_clock_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "both_prior_clocks_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "verified_at_least_30m_with_feasible_mover_clock": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "verified_at_least_30m_with_both_prior_clocks_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            }
+          },
+          "classical": {
+            "nonforced": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "prior_mover_clock_under_15s": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "prior_mover_clock_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "both_prior_clocks_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "verified_at_least_30m_with_feasible_mover_clock": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            },
+            "verified_at_least_30m_with_both_prior_clocks_at_least_30m": {
+              "games": 0,
+              "movers": 0,
+              "decisions": 0
+            }
+          }
+        }
+      }
+    }
+  ],
+  "combined": {
+    "all": {
+      "all": {
+        "nonforced": {
+          "games": 14769,
+          "movers": 21852,
+          "decisions": 984218
+        },
+        "prior_mover_clock_under_15s": {
+          "games": 3442,
+          "movers": 3980,
+          "decisions": 33549
+        },
+        "prior_mover_clock_at_least_30m": {
+          "games": 102,
+          "movers": 188,
+          "decisions": 1116
+        },
+        "both_prior_clocks_at_least_30m": {
+          "games": 100,
+          "movers": 116,
+          "decisions": 920
+        },
+        "verified_at_least_30m_with_feasible_mover_clock": {
+          "games": 0,
+          "movers": 0,
+          "decisions": 0
+        },
+        "verified_at_least_30m_with_both_prior_clocks_at_least_30m": {
+          "games": 0,
+          "movers": 0,
+          "decisions": 0
+        }
+      },
+      "blitz": {
+        "nonforced": {
+          "games": 10838,
+          "movers": 15282,
+          "decisions": 736157
+        },
+        "prior_mover_clock_under_15s": {
+          "games": 3194,
+          "movers": 3718,
+          "decisions": 32082
+        },
+        "prior_mover_clock_at_least_30m": {
+          "games": 0,
+          "movers": 0,
+          "decisions": 0
+        },
+        "both_prior_clocks_at_least_30m": {
+          "games": 0,
+          "movers": 0,
+          "decisions": 0
+        },
+        "verified_at_least_30m_with_feasible_mover_clock": {
+          "games": 0,
+          "movers": 0,
+          "decisions": 0
+        },
+        "verified_at_least_30m_with_both_prior_clocks_at_least_30m": {
+          "games": 0,
+          "movers": 0,
+          "decisions": 0
+        }
+      },
+      "rapid": {
+        "nonforced": {
+          "games": 3791,
+          "movers": 6372,
+          "decisions": 239170
+        },
+        "prior_mover_clock_under_15s": {
+          "games": 243,
+          "movers": 258,
+          "decisions": 1406
+        },
+        "prior_mover_clock_at_least_30m": {
+          "games": 1,
+          "movers": 1,
+          "decisions": 3
+        },
+        "both_prior_clocks_at_least_30m": {
+          "games": 0,
+          "movers": 0,
+          "decisions": 0
+        },
+        "verified_at_least_30m_with_feasible_mover_clock": {
+          "games": 0,
+          "movers": 0,
+          "decisions": 0
+        },
+        "verified_at_least_30m_with_both_prior_clocks_at_least_30m": {
+          "games": 0,
+          "movers": 0,
+          "decisions": 0
+        }
+      },
+      "classical": {
+        "nonforced": {
+          "games": 140,
+          "movers": 257,
+          "decisions": 8891
+        },
+        "prior_mover_clock_under_15s": {
+          "games": 5,
+          "movers": 6,
+          "decisions": 61
+        },
+        "prior_mover_clock_at_least_30m": {
+          "games": 101,
+          "movers": 187,
+          "decisions": 1113
+        },
+        "both_prior_clocks_at_least_30m": {
+          "games": 100,
+          "movers": 116,
+          "decisions": 920
+        },
+        "verified_at_least_30m_with_feasible_mover_clock": {
+          "games": 0,
+          "movers": 0,
+          "decisions": 0
+        },
+        "verified_at_least_30m_with_both_prior_clocks_at_least_30m": {
+          "games": 0,
+          "movers": 0,
+          "decisions": 0
+        }
+      }
+    },
+    "primary": {
+      "all": {
+        "nonforced": {
+          "games": 1978,
+          "movers": 2408,
+          "decisions": 129537
+        },
+        "prior_mover_clock_under_15s": {
+          "games": 611,
+          "movers": 740,
+          "decisions": 8315
+        },
+        "prior_mover_clock_at_least_30m": {
+          "games": 4,
+          "movers": 6,
+          "decisions": 59
+        },
+        "both_prior_clocks_at_least_30m": {
+          "games": 4,
+          "movers": 5,
+          "decisions": 58
+        },
+        "verified_at_least_30m_with_feasible_mover_clock": {
+          "games": 0,
+          "movers": 0,
+          "decisions": 0
+        },
+        "verified_at_least_30m_with_both_prior_clocks_at_least_30m": {
+          "games": 0,
+          "movers": 0,
+          "decisions": 0
+        }
+      },
+      "blitz": {
+        "nonforced": {
+          "games": 1706,
+          "movers": 2021,
+          "decisions": 113940
+        },
+        "prior_mover_clock_under_15s": {
+          "games": 587,
+          "movers": 714,
+          "decisions": 8036
+        },
+        "prior_mover_clock_at_least_30m": {
+          "games": 0,
+          "movers": 0,
+          "decisions": 0
+        },
+        "both_prior_clocks_at_least_30m": {
+          "games": 0,
+          "movers": 0,
+          "decisions": 0
+        },
+        "verified_at_least_30m_with_feasible_mover_clock": {
+          "games": 0,
+          "movers": 0,
+          "decisions": 0
+        },
+        "verified_at_least_30m_with_both_prior_clocks_at_least_30m": {
+          "games": 0,
+          "movers": 0,
+          "decisions": 0
+        }
+      },
+      "rapid": {
+        "nonforced": {
+          "games": 266,
+          "movers": 383,
+          "decisions": 15163
+        },
+        "prior_mover_clock_under_15s": {
+          "games": 23,
+          "movers": 26,
+          "decisions": 269
+        },
+        "prior_mover_clock_at_least_30m": {
+          "games": 0,
+          "movers": 0,
+          "decisions": 0
+        },
+        "both_prior_clocks_at_least_30m": {
+          "games": 0,
+          "movers": 0,
+          "decisions": 0
+        },
+        "verified_at_least_30m_with_feasible_mover_clock": {
+          "games": 0,
+          "movers": 0,
+          "decisions": 0
+        },
+        "verified_at_least_30m_with_both_prior_clocks_at_least_30m": {
+          "games": 0,
+          "movers": 0,
+          "decisions": 0
+        }
+      },
+      "classical": {
+        "nonforced": {
+          "games": 6,
+          "movers": 9,
+          "decisions": 434
+        },
+        "prior_mover_clock_under_15s": {
+          "games": 1,
+          "movers": 1,
+          "decisions": 10
+        },
+        "prior_mover_clock_at_least_30m": {
+          "games": 4,
+          "movers": 6,
+          "decisions": 59
+        },
+        "both_prior_clocks_at_least_30m": {
+          "games": 4,
+          "movers": 5,
+          "decisions": 58
+        },
+        "verified_at_least_30m_with_feasible_mover_clock": {
+          "games": 0,
+          "movers": 0,
+          "decisions": 0
+        },
+        "verified_at_least_30m_with_both_prior_clocks_at_least_30m": {
+          "games": 0,
+          "movers": 0,
+          "decisions": 0
+        }
+      }
+    },
+    "secondary": {
+      "all": {
+        "nonforced": {
+          "games": 13329,
+          "movers": 19485,
+          "decisions": 854681
+        },
+        "prior_mover_clock_under_15s": {
+          "games": 2871,
+          "movers": 3244,
+          "decisions": 25234
+        },
+        "prior_mover_clock_at_least_30m": {
+          "games": 100,
+          "movers": 182,
+          "decisions": 1057
+        },
+        "both_prior_clocks_at_least_30m": {
+          "games": 96,
+          "movers": 111,
+          "decisions": 862
+        },
+        "verified_at_least_30m_with_feasible_mover_clock": {
+          "games": 0,
+          "movers": 0,
+          "decisions": 0
+        },
+        "verified_at_least_30m_with_both_prior_clocks_at_least_30m": {
+          "games": 0,
+          "movers": 0,
+          "decisions": 0
+        }
+      },
+      "blitz": {
+        "nonforced": {
+          "games": 9558,
+          "movers": 13299,
+          "decisions": 622217
+        },
+        "prior_mover_clock_under_15s": {
+          "games": 2647,
+          "movers": 3008,
+          "decisions": 24046
+        },
+        "prior_mover_clock_at_least_30m": {
+          "games": 0,
+          "movers": 0,
+          "decisions": 0
+        },
+        "both_prior_clocks_at_least_30m": {
+          "games": 0,
+          "movers": 0,
+          "decisions": 0
+        },
+        "verified_at_least_30m_with_feasible_mover_clock": {
+          "games": 0,
+          "movers": 0,
+          "decisions": 0
+        },
+        "verified_at_least_30m_with_both_prior_clocks_at_least_30m": {
+          "games": 0,
+          "movers": 0,
+          "decisions": 0
+        }
+      },
+      "rapid": {
+        "nonforced": {
+          "games": 3634,
+          "movers": 5991,
+          "decisions": 224007
+        },
+        "prior_mover_clock_under_15s": {
+          "games": 220,
+          "movers": 232,
+          "decisions": 1137
+        },
+        "prior_mover_clock_at_least_30m": {
+          "games": 1,
+          "movers": 1,
+          "decisions": 3
+        },
+        "both_prior_clocks_at_least_30m": {
+          "games": 0,
+          "movers": 0,
+          "decisions": 0
+        },
+        "verified_at_least_30m_with_feasible_mover_clock": {
+          "games": 0,
+          "movers": 0,
+          "decisions": 0
+        },
+        "verified_at_least_30m_with_both_prior_clocks_at_least_30m": {
+          "games": 0,
+          "movers": 0,
+          "decisions": 0
+        }
+      },
+      "classical": {
+        "nonforced": {
+          "games": 137,
+          "movers": 248,
+          "decisions": 8457
+        },
+        "prior_mover_clock_under_15s": {
+          "games": 4,
+          "movers": 5,
+          "decisions": 51
+        },
+        "prior_mover_clock_at_least_30m": {
+          "games": 99,
+          "movers": 181,
+          "decisions": 1054
+        },
+        "both_prior_clocks_at_least_30m": {
+          "games": 96,
+          "movers": 111,
+          "decisions": 862
+        },
+        "verified_at_least_30m_with_feasible_mover_clock": {
+          "games": 0,
+          "movers": 0,
+          "decisions": 0
+        },
+        "verified_at_least_30m_with_both_prior_clocks_at_least_30m": {
+          "games": 0,
+          "movers": 0,
+          "decisions": 0
+        }
+      }
+    },
+    "overflow": {
+      "all": {
+        "nonforced": {
+          "games": 0,
+          "movers": 0,
+          "decisions": 0
+        },
+        "prior_mover_clock_under_15s": {
+          "games": 0,
+          "movers": 0,
+          "decisions": 0
+        },
+        "prior_mover_clock_at_least_30m": {
+          "games": 0,
+          "movers": 0,
+          "decisions": 0
+        },
+        "both_prior_clocks_at_least_30m": {
+          "games": 0,
+          "movers": 0,
+          "decisions": 0
+        },
+        "verified_at_least_30m_with_feasible_mover_clock": {
+          "games": 0,
+          "movers": 0,
+          "decisions": 0
+        },
+        "verified_at_least_30m_with_both_prior_clocks_at_least_30m": {
+          "games": 0,
+          "movers": 0,
+          "decisions": 0
+        }
+      },
+      "blitz": {
+        "nonforced": {
+          "games": 0,
+          "movers": 0,
+          "decisions": 0
+        },
+        "prior_mover_clock_under_15s": {
+          "games": 0,
+          "movers": 0,
+          "decisions": 0
+        },
+        "prior_mover_clock_at_least_30m": {
+          "games": 0,
+          "movers": 0,
+          "decisions": 0
+        },
+        "both_prior_clocks_at_least_30m": {
+          "games": 0,
+          "movers": 0,
+          "decisions": 0
+        },
+        "verified_at_least_30m_with_feasible_mover_clock": {
+          "games": 0,
+          "movers": 0,
+          "decisions": 0
+        },
+        "verified_at_least_30m_with_both_prior_clocks_at_least_30m": {
+          "games": 0,
+          "movers": 0,
+          "decisions": 0
+        }
+      },
+      "rapid": {
+        "nonforced": {
+          "games": 0,
+          "movers": 0,
+          "decisions": 0
+        },
+        "prior_mover_clock_under_15s": {
+          "games": 0,
+          "movers": 0,
+          "decisions": 0
+        },
+        "prior_mover_clock_at_least_30m": {
+          "games": 0,
+          "movers": 0,
+          "decisions": 0
+        },
+        "both_prior_clocks_at_least_30m": {
+          "games": 0,
+          "movers": 0,
+          "decisions": 0
+        },
+        "verified_at_least_30m_with_feasible_mover_clock": {
+          "games": 0,
+          "movers": 0,
+          "decisions": 0
+        },
+        "verified_at_least_30m_with_both_prior_clocks_at_least_30m": {
+          "games": 0,
+          "movers": 0,
+          "decisions": 0
+        }
+      },
+      "classical": {
+        "nonforced": {
+          "games": 0,
+          "movers": 0,
+          "decisions": 0
+        },
+        "prior_mover_clock_under_15s": {
+          "games": 0,
+          "movers": 0,
+          "decisions": 0
+        },
+        "prior_mover_clock_at_least_30m": {
+          "games": 0,
+          "movers": 0,
+          "decisions": 0
+        },
+        "both_prior_clocks_at_least_30m": {
+          "games": 0,
+          "movers": 0,
+          "decisions": 0
+        },
+        "verified_at_least_30m_with_feasible_mover_clock": {
+          "games": 0,
+          "movers": 0,
+          "decisions": 0
+        },
+        "verified_at_least_30m_with_both_prior_clocks_at_least_30m": {
+          "games": 0,
+          "movers": 0,
+          "decisions": 0
+        }
+      }
+    }
+  },
+  "compute": {
+    "device": "local CPU (AMD64, Windows)",
+    "python": "3.12.13",
+    "chess": "1.11.2",
+    "cpu_process_seconds": 77.453,
+    "wall_seconds": 78.684,
+    "training_flops": 0,
+    "inference_flops": 0,
+    "colab_compute_units": 0
+  }
+}
