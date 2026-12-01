@@ -1,0 +1,138 @@
+{
+  "games": 400,
+  "train_games": 320,
+  "heldout_games": 80,
+  "train_decisions": 4454,
+  "heldout_decisions": 1108,
+  "legal_candidates": 171370,
+  "heldout_legal_candidates": 34229,
+  "cpu_positions_and_masks_seconds": 2.6311283999993975,
+  "steps": 100,
+  "seed": 1660,
+  "learned_parameters_each": 28,
+  "local_cu": 0,
+  "modes": {
+    "mixture_teacher": {
+      "host_label_and_pack_seconds": 0.26189340000019,
+      "opencl_setup_seconds": 1.1446366000000125,
+      "host_to_device_dataset_setup_seconds": 0.001780499999767926,
+      "dataset_sha256": "c079c31040af4a20e300cc3ee86444da6270010b9d556c2edf4c8e2309a75d3b",
+      "uniform_baseline_nll": 3.3776037433938444,
+      "uniform_expected_top1": 0.04001333941437792,
+      "heldout_fraction_nontrivial_masks": 0.9945848375451264,
+      "heldout_fraction_move_matches_nonfallback": 0.75,
+      "flat": {
+        "train_seconds": 0.046746900000471214,
+        "warm_cached_batch_median_ms": 0.09890000001178123,
+        "warm_cached_batch_one_median_ms": 0.07749999986117473,
+        "heldout_top1": 0.2166064977645874,
+        "heldout_nll": 2.572702407836914,
+        "approx_train_gpu_arithmetic_ops": 418104000,
+        "approx_heldout_gpu_arithmetic_ops_per_decision": 495.2815884476534
+      },
+      "mixture": {
+        "train_seconds": 0.040789000000586384,
+        "warm_cached_batch_median_ms": 0.13760000001639128,
+        "warm_cached_batch_one_median_ms": 0.07689999983995222,
+        "heldout_top1": 0.24909746646881104,
+        "heldout_nll": 2.4615437984466553,
+        "approx_train_gpu_arithmetic_ops": 28505600,
+        "approx_heldout_gpu_arithmetic_ops_per_decision": 684.7445848375452
+      },
+      "mixture_minus_flat_nll": -0.11115849018096924,
+      "mixture_minus_flat_nll_95_game_bootstrap": [
+        -0.14265467216836533,
+        -0.07965051523391774
+      ],
+      "mixture_minus_flat_top1": 0.03249097615480423,
+      "mixture_minus_flat_top1_95_game_bootstrap": [
+        0.015639374425023,
+        0.04821536288778246
+      ],
+      "mixture_only_correct": 65,
+      "flat_only_correct": 29
+    },
+    "flat_teacher": {
+      "host_label_and_pack_seconds": 0.1917697999997472,
+      "opencl_setup_seconds": 1.0562550000004194,
+      "host_to_device_dataset_setup_seconds": 0.0014551000003848458,
+      "dataset_sha256": "c9b95c6ffb2cd04f4a27565a80b347de20be9156b58b5c34a4a8c4acf5c7e2d6",
+      "uniform_baseline_nll": 3.3776037433938444,
+      "uniform_expected_top1": 0.04001333941437792,
+      "heldout_fraction_nontrivial_masks": 0.9945848375451264,
+      "heldout_fraction_move_matches_nonfallback": 0.4575812274368231,
+      "flat": {
+        "train_seconds": 0.04325259999950504,
+        "warm_cached_batch_median_ms": 0.10040000051958486,
+        "warm_cached_batch_one_median_ms": 0.07310000000870787,
+        "heldout_top1": 0.14350180327892303,
+        "heldout_nll": 2.991905927658081,
+        "approx_train_gpu_arithmetic_ops": 418104000,
+        "approx_heldout_gpu_arithmetic_ops_per_decision": 495.2815884476534
+      },
+      "mixture": {
+        "train_seconds": 0.03951189999952476,
+        "warm_cached_batch_median_ms": 0.13750000016443664,
+        "warm_cached_batch_one_median_ms": 0.07590000041091116,
+        "heldout_top1": 0.10740072280168533,
+        "heldout_nll": 3.126477003097534,
+        "approx_train_gpu_arithmetic_ops": 28505600,
+        "approx_heldout_gpu_arithmetic_ops_per_decision": 684.7445848375452
+      },
+      "mixture_minus_flat_nll": 0.13457097113132477,
+      "mixture_minus_flat_nll_95_game_bootstrap": [
+        0.1097851731231185,
+        0.1560490619622977
+      ],
+      "mixture_minus_flat_top1": -0.036101084202528,
+      "mixture_minus_flat_top1_95_game_bootstrap": [
+        -0.050044682752457555,
+        -0.022783769486193067
+      ],
+      "mixture_only_correct": 12,
+      "flat_only_correct": 52
+    },
+    "uniform": {
+      "host_label_and_pack_seconds": 0.019791899999290763,
+      "opencl_setup_seconds": 1.0579392999998163,
+      "host_to_device_dataset_setup_seconds": 0.0015548000001217588,
+      "dataset_sha256": "5900b23e7f1b1d5cf8c15e0bd192fdae4383fb2c7849c193f66244a30bc8b0b6",
+      "uniform_baseline_nll": 3.3776037433938444,
+      "uniform_expected_top1": 0.04001333941437792,
+      "heldout_fraction_nontrivial_masks": 0.9945848375451264,
+      "heldout_fraction_move_matches_nonfallback": 0.29422382671480146,
+      "flat": {
+        "train_seconds": 0.04537160000018048,
+        "warm_cached_batch_median_ms": 0.09789999967324547,
+        "warm_cached_batch_one_median_ms": 0.0774000000092201,
+        "heldout_top1": 0.036101084202528,
+        "heldout_nll": 3.3821067810058594,
+        "approx_train_gpu_arithmetic_ops": 418104000,
+        "approx_heldout_gpu_arithmetic_ops_per_decision": 495.2815884476534
+      },
+      "mixture": {
+        "train_seconds": 0.04045440000027156,
+        "warm_cached_batch_median_ms": 0.13750000016443664,
+        "warm_cached_batch_one_median_ms": 0.07610000011482043,
+        "heldout_top1": 0.029783394187688828,
+        "heldout_nll": 3.3808135986328125,
+        "approx_train_gpu_arithmetic_ops": 28505600,
+        "approx_heldout_gpu_arithmetic_ops_per_decision": 684.7445848375452
+      },
+      "mixture_minus_flat_nll": -0.0012932003010064363,
+      "mixture_minus_flat_nll_95_game_bootstrap": [
+        -0.005458255498691266,
+        0.0030077212729624314
+      ],
+      "mixture_minus_flat_top1": -0.006317689549177885,
+      "mixture_minus_flat_top1_95_game_bootstrap": [
+        -0.016408386508659983,
+        0.0027347934645915537
+      ],
+      "mixture_only_correct": 11,
+      "flat_only_correct": 18
+    }
+  },
+  "gpu": "NVIDIA GeForce GTX 1660 SUPER",
+  "wall_seconds": 6.924447499999587
+}
